@@ -14,4 +14,5 @@
 ## History light mode and SEO panel
 - [x] Add a saved light/dark mode switch to the Recently Visited history panel.
 - [x] Expand the admin SEO panel with route selection, search/social previews, sitewide metadata checks, issue navigation, and copyable tags.
-- [ ] Verify theme persistence, SEO route previews, copy action, and mobile layout.
+- [x] Verify saved theme persistence after reload and phone-sized layout; test SEO route preview, audit, and generated-tag helpers.
+- [ ] Browser-check admin SEO panel selection and clipboard action; blocked because no administrator session is available in this preview.
