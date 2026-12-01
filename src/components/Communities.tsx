@@ -835,220 +835,154 @@ export const CommunitiesPage: React.FC<CommunitiesProps> = ({ onBack, onClubSele
 
     const categories: Category[] = ['All', 'Sociocultural', 'Academic', 'Religious', 'Press', 'Tech', 'Sports', 'Politics'];
 
+
+    const categoryCounts = categories.reduce<Record<Category, number>>((counts, category) => {
+        counts[category] = category === 'All'
+            ? clubs.length
+            : clubs.filter(club => club.category === category).length;
+        return counts;
+    }, {} as Record<Category, number>);
+
     const filteredClubs = clubs.filter(club => {
-        const matchesSearch = club.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                              (club.acronym && club.acronym.toLowerCase().includes(searchTerm.toLowerCase()));
+        const query = searchTerm.trim().toLowerCase();
+        const matchesSearch = !query || club.name.toLowerCase().includes(query) ||
+            (club.acronym || '').toLowerCase().includes(query) ||
+            club.description.toLowerCase().includes(query);
         const matchesCategory = activeCategory === 'All' || club.category === activeCategory;
         return matchesSearch && matchesCategory;
     });
 
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.05
-            }
-        }
-    };
-
-    const cardVariants = {
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0 }
-    };
+    const Crosshair = ({ className = '' }: { className?: string }) => (
+        <svg aria-hidden="true" viewBox="0 0 13 13" fill="none" className={`pointer-events-none absolute z-20 h-3 w-3 -translate-x-1/2 -translate-y-1/2 text-neutral-400 ${className}`}>
+            <path d="M6.5 1.5v10M1.5 6.5h10" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+        </svg>
+    );
 
     return (
-        <div className="min-h-screen bg-background pt-32 pb-16">
-            <div className="container mx-auto px-6">
-                {/* Header Navigation */}
-                <button 
+        <main className="min-h-screen bg-[#fafaf9] pb-20 pt-28 text-neutral-900">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
+                <button
                     onClick={onBack}
-                    className="group flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] hover:text-accent transition-colors mb-12"
+                    className="group mb-10 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500 transition-colors hover:text-orange-700"
                 >
-                    <div className="p-2 rounded-full border border-border group-hover:border-accent transition-colors">
+                    <span className="grid h-8 w-8 place-items-center rounded-full border border-neutral-300 transition-all group-hover:border-orange-600 group-hover:text-orange-700">
                         <ArrowLeft size={14} />
-                    </div>
-                    <span>Back to Home</span>
+                    </span>
+                    Back to home
                 </button>
 
-                {/* Page Header */}
-                <div className="mb-16">
-                    <motion.div 
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="flex items-center gap-4 mb-4"
-                    >
-                        <Users className="text-accent w-6 h-6" />
-                        <span className="text-xs font-bold tracking-[0.2em] uppercase text-muted-foreground">Directory</span>
-                    </motion.div>
-
-                    <motion.h1 
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.1 }}
-                        className="text-6xl md:text-8xl font-serif text-primary leading-[0.9] mb-8"
-                    >
-                        Clubs & <br/> <span className="italic text-muted-foreground/30">Societies</span>
-                    </motion.h1>
-
-                    <motion.p 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.2 }}
-                        className="text-lg text-muted-foreground max-w-2xl"
-                    >
-                        Explore the vibrant community of student organizations at the University of Ibadan. 
-                        From academic societies to cultural associations, find your tribe.
-                    </motion.p>
-                </div>
-
-                {/* Search and Filter */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="mb-12"
-                >
-                    {/* Search */}
-                    <div className="relative max-w-md mb-6">
-                        <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                        <input
-                            type="text"
-                            placeholder="Search clubs..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3 bg-card border border-border rounded-xl focus:border-accent focus:ring-2 focus:ring-accent/20 outline-none transition-all text-sm"
-                        />
+                <section className="relative mx-auto max-w-6xl overflow-hidden border-x border-t border-neutral-200 bg-white">
+                    <Crosshair className="left-0 top-0" />
+                    <Crosshair className="left-full top-0" />
+                    <div className="relative grid min-h-[330px] grid-cols-1 items-end gap-10 overflow-hidden px-6 pb-10 pt-20 sm:px-10 md:grid-cols-[1fr_300px] md:items-end md:px-14 md:pb-14">
+                        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-64 w-full max-w-3xl -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(251,146,60,0.12),transparent_68%)]" />
+                        <div className="relative z-10">
+                            <div className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">
+                                <span className="grid h-8 w-8 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-800 shadow-sm"><Users size={15} /></span>
+                                <span>University of Ibadan <span className="mx-2 text-neutral-300">/</span> Student life</span>
+                            </div>
+                            <h1 className="max-w-3xl font-sans text-5xl font-medium leading-[0.98] tracking-[-0.055em] text-neutral-950 sm:text-6xl md:text-7xl">
+                                Find your <span className="text-orange-600">people.</span>
+                            </h1>
+                            <p className="mt-5 max-w-xl text-sm leading-7 text-neutral-500 sm:text-base">
+                                Societies, ideas, and the people who make campus feel like yours. Explore the organizations shaping life at Ibadan.
+                            </p>
+                        </div>
+                        <aside className="relative z-10 border-l border-neutral-200 pl-5 md:mb-1">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-orange-700">The campus directory</p>
+                            <p className="mt-3 font-sans text-4xl font-medium tracking-tight text-neutral-900">{clubs.length.toString().padStart(2, '0')}</p>
+                            <p className="mt-1 text-sm leading-6 text-neutral-500">communities to learn from, build with, and belong to.</p>
+                        </aside>
                     </div>
 
-                    {/* Categories */}
-                    <div className="flex flex-wrap gap-2">
-                        {categories.map(cat => (
-                            <button
-                                key={cat}
-                                onClick={() => setActiveCategory(cat)}
-                                className={`px-4 py-2 text-xs font-bold uppercase tracking-widest rounded-full border transition-all ${
-                                    activeCategory === cat 
-                                        ? 'bg-accent text-white border-accent' 
-                                        : 'border-border hover:border-accent text-muted-foreground hover:text-accent'
-                                }`}
-                            >
-                                {cat}
-                            </button>
-                        ))}
+                    <div className="border-y border-neutral-200 bg-[#fcfcfb] px-5 py-5 sm:px-10 md:px-14">
+                        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="relative w-full lg:max-w-sm">
+                                <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" />
+                                <input
+                                    type="search"
+                                    aria-label="Search communities"
+                                    placeholder="Search by name, interest, or acronym..."
+                                    value={searchTerm}
+                                    onChange={(event) => setSearchTerm(event.target.value)}
+                                    className="h-11 w-full border border-neutral-200 bg-white pl-11 pr-4 text-sm text-neutral-800 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10"
+                                />
+                            </div>
+                            <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Filter communities by category">
+                                {categories.map(category => (
+                                    <button
+                                        key={category}
+                                        onClick={() => setActiveCategory(category)}
+                                        aria-pressed={activeCategory === category}
+                                        className={`inline-flex shrink-0 items-center gap-2 border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors ${activeCategory === category
+                                            ? 'border-neutral-900 bg-neutral-900 text-white'
+                                            : 'border-neutral-200 bg-white text-neutral-500 hover:border-orange-500 hover:text-orange-700'}`}
+                                    >
+                                        {category}<span className={activeCategory === category ? 'text-orange-300' : 'text-neutral-400'}>{categoryCounts[category] || 0}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                     </div>
-                </motion.div>
 
-                {/* Loading State */}
-                {loading ? (
-                    <div className="flex items-center justify-center py-20">
-                        <Loader2 className="w-8 h-8 animate-spin text-accent" />
+                    <div className="flex items-center justify-between px-5 py-5 sm:px-10 md:px-14">
+                        <p className="text-xs text-neutral-500"><span className="font-semibold text-neutral-900">{filteredClubs.length}</span> {filteredClubs.length === 1 ? 'community' : 'communities'}{activeCategory !== 'All' ? ` in ${activeCategory}` : ''}</p>
+                        <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-neutral-400">Explore the directory <ArrowRight size={12} className="ml-1 inline" /></span>
                     </div>
-                ) : (
-                    /* Clubs Grid */
-                    <motion.div
-                        variants={containerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-                    >
-                        <AnimatePresence mode="popLayout">
-                            {filteredClubs.map((club) => (
-                                <motion.div
+
+                    {loading ? (
+                        <div className="flex items-center justify-center border-t border-neutral-200 py-24 text-orange-600"><Loader2 className="mr-3 h-5 w-5 animate-spin" /><span className="text-sm text-neutral-500">Finding your communities…</span></div>
+                    ) : filteredClubs.length ? (
+                        <div className="grid grid-cols-1 border-t border-neutral-200 sm:grid-cols-2 lg:grid-cols-3">
+                            {filteredClubs.map((club, index) => (
+                                <motion.button
                                     key={club.id}
-                                    variants={cardVariants}
-                                    layout
+                                    type="button"
                                     onClick={() => onClubSelect(club.id)}
-                                    className="group cursor-pointer"
+                                    initial={{ opacity: 0, y: 14 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.35, delay: Math.min(index * 0.035, 0.35) }}
+                                    className="group relative flex min-h-[255px] flex-col justify-between overflow-hidden border-b border-neutral-200 p-6 text-left transition-colors hover:bg-orange-50/40 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500 sm:p-8 lg:[&:not(:nth-child(3n))]:border-r"
                                 >
-                                    <div className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 h-full relative">
-                                        {/* Top Accent Bar */}
-                                        <div 
-                                            className="h-1 w-full transition-all duration-300 group-hover:h-2"
-                                            style={{ backgroundColor: club.color }}
-                                        />
-
-                                        {/* Glass overlay on hover */}
-                                        <div 
-                                            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                                            style={{
-                                                background: `linear-gradient(135deg, ${club.color}10 0%, transparent 50%)`
-                                            }}
-                                        />
-
-                                        <div className="p-6 relative z-10">
-                                            {/* Header */}
-                                            <div className="flex items-start gap-4 mb-4">
-                                                {/* Logo */}
-                                                <div 
-                                                    className="w-14 h-14 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border-2 border-border group-hover:border-accent transition-colors"
-                                                    style={{ color: club.color }}
-                                                >
-                                                    {club.imageUrl ? (
-                                                        <img src={club.imageUrl} alt="" className="w-full h-full object-cover" />
-                                                    ) : (
-                                                        getIconComponent(club.iconName, 24)
-                                                    )}
-                                                </div>
-
-                                                <div className="flex-1 min-w-0">
-                                                    <span 
-                                                        className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full inline-block mb-1"
-                                                        style={{ backgroundColor: `${club.color}20`, color: club.color }}
-                                                    >
-                                                        {club.category}
-                                                    </span>
-                                                    <h3 className="font-serif text-lg font-bold text-foreground leading-tight group-hover:text-accent transition-colors truncate">
-                                                        {club.acronym || club.name}
-                                                    </h3>
-                                                </div>
+                                    <Crosshair className="left-0 top-0" />
+                                    {index % 3 === 2 && <Crosshair className="left-full top-0 hidden lg:block" />}
+                                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: 'radial-gradient(280px circle at 70% 15%, rgba(249,115,22,.08), transparent 75%)' }} />
+                                    <div className="relative z-10">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <span className="font-mono text-[11px] font-semibold tracking-wider text-orange-700">{String(index + 1).padStart(2, '0')}</span>
+                                            <span className="border border-neutral-200 bg-white/80 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-500">{club.category}</span>
+                                        </div>
+                                        <div className="mt-7 flex items-center gap-4">
+                                            <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-neutral-200 bg-white transition-colors group-hover:border-orange-300" style={{ color: club.color }}>
+                                                {club.imageUrl ? <img src={club.imageUrl} alt={`${club.name} logo`} className="h-full w-full object-cover" /> : getIconComponent(club.iconName, 21)}
                                             </div>
-
-                                            {/* Full name if acronym exists */}
-                                            {club.acronym && (
-                                                <p className="text-xs text-muted-foreground mb-3 line-clamp-1">{club.name}</p>
-                                            )}
-
-                                            {/* Motto */}
-                                            {club.motto && (
-                                                <p className="text-sm text-muted-foreground italic mb-4 line-clamp-2 font-serif">
-                                                    "{club.motto}"
-                                                </p>
-                                            )}
-
-                                            {/* Footer */}
-                                            <div className="flex items-center justify-between pt-4 border-t border-border">
-                                                <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
-                                                    Est. {club.founded || '—'}
-                                                </span>
-                                                <span 
-                                                    className="text-[10px] font-bold uppercase tracking-widest flex items-center gap-1 transition-all group-hover:gap-2"
-                                                    style={{ color: club.color }}
-                                                >
-                                                    View <ArrowRight size={10} />
-                                                </span>
+                                            <div className="min-w-0">
+                                                <h2 className="font-sans text-lg font-semibold leading-tight tracking-tight text-neutral-900 transition-colors group-hover:text-orange-700">{club.acronym || club.name}</h2>
+                                                {club.acronym && <p className="mt-1 truncate text-xs text-neutral-500">{club.name}</p>}
                                             </div>
                                         </div>
+                                        {club.motto && <p className="mt-5 line-clamp-2 text-sm italic leading-6 text-neutral-500">“{club.motto}”</p>}
+                                        {!club.motto && club.description && <p className="mt-5 line-clamp-2 text-sm leading-6 text-neutral-500">{club.description}</p>}
                                     </div>
-                                </motion.div>
+                                    <div className="relative z-10 mt-7 flex items-center justify-between border-t border-neutral-200/80 pt-4">
+                                        <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-400">{club.founded ? `Est. ${club.founded}` : 'Student community'}</span>
+                                        <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-600 transition-all group-hover:gap-3 group-hover:text-orange-700">Explore <ArrowRight size={13} /></span>
+                                    </div>
+                                </motion.button>
                             ))}
-                        </AnimatePresence>
-                    </motion.div>
-                )}
-
-                {/* Empty State */}
-                {!loading && filteredClubs.length === 0 && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="text-center py-20"
-                    >
-                        <Users size={48} className="mx-auto text-muted-foreground/30 mb-4" />
-                        <h3 className="text-xl font-serif text-foreground mb-2">No clubs found</h3>
-                        <p className="text-muted-foreground">Try adjusting your search or filter criteria.</p>
-                    </motion.div>
-                )}
+                        </div>
+                    ) : (
+                        <div className="border-t border-neutral-200 px-6 py-20 text-center">
+                            <Users size={28} className="mx-auto mb-4 text-neutral-300" />
+                            <h2 className="font-sans text-xl font-medium tracking-tight text-neutral-900">No communities found</h2>
+                            <p className="mt-2 text-sm text-neutral-500">Try a different name or category to find your people.</p>
+                            <button onClick={() => { setSearchTerm(''); setActiveCategory('All'); }} className="mt-5 text-xs font-semibold uppercase tracking-widest text-orange-700 hover:text-orange-900">Clear filters</button>
+                        </div>
+                    )}
+                    <Crosshair className="bottom-0 left-0" />
+                    <Crosshair className="bottom-0 left-full" />
+                </section>
             </div>
-        </div>
+        </main>
     );
 };
