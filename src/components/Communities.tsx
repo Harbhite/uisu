@@ -863,9 +863,9 @@ export const CommunitiesPage: React.FC<CommunitiesProps> = ({ onBack, onClubSele
             <div className="mx-auto max-w-7xl px-5 sm:px-8">
                 <button
                     onClick={onBack}
-                    className="group mb-10 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500 transition-colors hover:text-orange-700"
+                    className="group mb-10 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500 transition-colors hover:text-nobel-dark"
                 >
-                    <span className="grid h-8 w-8 place-items-center rounded-full border border-neutral-300 transition-all group-hover:border-orange-600 group-hover:text-orange-700">
+                    <span className="grid h-8 w-8 place-items-center rounded-full border border-neutral-300 transition-all group-hover:border-nobel-gold group-hover:text-nobel-dark">
                         <ArrowLeft size={14} />
                     </span>
                     Back to home
@@ -875,21 +875,21 @@ export const CommunitiesPage: React.FC<CommunitiesProps> = ({ onBack, onClubSele
                     <Crosshair className="left-0 top-0" />
                     <Crosshair className="left-full top-0" />
                     <div className="relative grid min-h-[330px] grid-cols-1 items-end gap-10 overflow-hidden px-6 pb-10 pt-20 sm:px-10 md:grid-cols-[1fr_300px] md:items-end md:px-14 md:pb-14">
-                        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-64 w-full max-w-3xl -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(251,146,60,0.12),transparent_68%)]" />
+                        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-64 w-full max-w-3xl -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(197,160,89,0.14),transparent_68%)]" />
                         <div className="relative z-10">
                             <div className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">
                                 <span className="grid h-8 w-8 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-800 shadow-sm"><Users size={15} /></span>
                                 <span>University of Ibadan <span className="mx-2 text-neutral-300">/</span> Student life</span>
                             </div>
                             <h1 className="max-w-3xl font-sans text-5xl font-medium leading-[0.98] tracking-[-0.055em] text-neutral-950 sm:text-6xl md:text-7xl">
-                                Find your <span className="text-orange-600">people.</span>
+                                Find your <span className="text-nobel-gold">people.</span>
                             </h1>
                             <p className="mt-5 max-w-xl text-sm leading-7 text-neutral-500 sm:text-base">
                                 Societies, ideas, and the people who make campus feel like yours. Explore the organizations shaping life at Ibadan.
                             </p>
                         </div>
                         <aside className="relative z-10 border-l border-neutral-200 pl-5 md:mb-1">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-orange-700">The campus directory</p>
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-nobel-dark">The campus directory</p>
                             <p className="mt-3 font-sans text-4xl font-medium tracking-tight text-neutral-900">{clubs.length.toString().padStart(2, '0')}</p>
                             <p className="mt-1 text-sm leading-6 text-neutral-500">communities to learn from, build with, and belong to.</p>
                         </aside>
@@ -905,7 +905,7 @@ export const CommunitiesPage: React.FC<CommunitiesProps> = ({ onBack, onClubSele
                                     placeholder="Search by name, interest, or acronym..."
                                     value={searchTerm}
                                     onChange={(event) => setSearchTerm(event.target.value)}
-                                    className="h-11 w-full border border-neutral-200 bg-white pl-11 pr-4 text-sm text-neutral-800 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10"
+                                    className="h-11 w-full border border-neutral-200 bg-white pl-11 pr-4 text-sm text-neutral-800 outline-none transition focus:border-nobel-gold focus:ring-2 focus:ring-nobel-gold/20"
                                 />
                             </div>
                             <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Filter communities by category">
@@ -916,9 +916,9 @@ export const CommunitiesPage: React.FC<CommunitiesProps> = ({ onBack, onClubSele
                                         aria-pressed={activeCategory === category}
                                         className={`inline-flex shrink-0 items-center gap-2 border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors ${activeCategory === category
                                             ? 'border-neutral-900 bg-neutral-900 text-white'
-                                            : 'border-neutral-200 bg-white text-neutral-500 hover:border-orange-500 hover:text-orange-700'}`}
+                                            : 'border-neutral-200 bg-white text-neutral-500 hover:border-nobel-gold hover:text-nobel-dark'}`}
                                     >
-                                        {category}<span className={activeCategory === category ? 'text-orange-300' : 'text-neutral-400'}>{categoryCounts[category] || 0}</span>
+                                        {category}<span className={activeCategory === category ? 'text-nobel-light' : 'text-neutral-400'}>{categoryCounts[category] || 0}</span>
                                     </button>
                                 ))}
                             </div>
@@ -931,7 +931,7 @@ export const CommunitiesPage: React.FC<CommunitiesProps> = ({ onBack, onClubSele
                     </div>
 
                     {loading ? (
-                        <div className="flex items-center justify-center border-t border-neutral-200 py-24 text-orange-600"><Loader2 className="mr-3 h-5 w-5 animate-spin" /><span className="text-sm text-neutral-500">Finding your communities…</span></div>
+                        <div className="flex items-center justify-center border-t border-neutral-200 py-24 text-nobel-gold"><Loader2 className="mr-3 h-5 w-5 animate-spin" /><span className="text-sm text-neutral-500">Finding your communities…</span></div>
                     ) : filteredClubs.length ? (
                         <div className="grid grid-cols-1 border-t border-neutral-200 sm:grid-cols-2 lg:grid-cols-3">
                             {filteredClubs.map((club, index) => (
@@ -942,22 +942,22 @@ export const CommunitiesPage: React.FC<CommunitiesProps> = ({ onBack, onClubSele
                                     initial={{ opacity: 0, y: 14 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ duration: 0.35, delay: Math.min(index * 0.035, 0.35) }}
-                                    className="group relative flex min-h-[255px] flex-col justify-between overflow-hidden border-b border-neutral-200 p-6 text-left transition-colors hover:bg-orange-50/40 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500 sm:p-8 lg:[&:not(:nth-child(3n))]:border-r"
+                                    className="group relative flex min-h-[255px] flex-col justify-between overflow-hidden border-b border-neutral-200 p-6 text-left transition-colors hover:bg-nobel-cream/60 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-nobel-gold sm:p-8 lg:[&:not(:nth-child(3n))]:border-r"
                                 >
                                     <Crosshair className="left-0 top-0" />
                                     {index % 3 === 2 && <Crosshair className="left-full top-0 hidden lg:block" />}
-                                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: 'radial-gradient(280px circle at 70% 15%, rgba(249,115,22,.08), transparent 75%)' }} />
+                                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: 'radial-gradient(280px circle at 70% 15%, rgba(197,160,89,.12), transparent 75%)' }} />
                                     <div className="relative z-10">
                                         <div className="flex items-start justify-between gap-3">
-                                            <span className="font-mono text-[11px] font-semibold tracking-wider text-orange-700">{String(index + 1).padStart(2, '0')}</span>
+                                            <span className="font-mono text-[11px] font-semibold tracking-wider text-nobel-dark">{String(index + 1).padStart(2, '0')}</span>
                                             <span className="border border-neutral-200 bg-white/80 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-500">{club.category}</span>
                                         </div>
                                         <div className="mt-7 flex items-center gap-4">
-                                            <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-neutral-200 bg-white transition-colors group-hover:border-orange-300" style={{ color: club.color }}>
+                                            <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-neutral-200 bg-white transition-colors group-hover:border-nobel-light" style={{ color: club.color }}>
                                                 {club.imageUrl ? <img src={club.imageUrl} alt={`${club.name} logo`} className="h-full w-full object-cover" /> : getIconComponent(club.iconName, 21)}
                                             </div>
                                             <div className="min-w-0">
-                                                <h2 className="font-sans text-lg font-semibold leading-tight tracking-tight text-neutral-900 transition-colors group-hover:text-orange-700">{club.acronym || club.name}</h2>
+                                                <h2 className="font-sans text-lg font-semibold leading-tight tracking-tight text-neutral-900 transition-colors group-hover:text-nobel-dark">{club.acronym || club.name}</h2>
                                                 {club.acronym && <p className="mt-1 truncate text-xs text-neutral-500">{club.name}</p>}
                                             </div>
                                         </div>
@@ -966,7 +966,7 @@ export const CommunitiesPage: React.FC<CommunitiesProps> = ({ onBack, onClubSele
                                     </div>
                                     <div className="relative z-10 mt-7 flex items-center justify-between border-t border-neutral-200/80 pt-4">
                                         <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-400">{club.founded ? `Est. ${club.founded}` : 'Student community'}</span>
-                                        <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-600 transition-all group-hover:gap-3 group-hover:text-orange-700">Explore <ArrowRight size={13} /></span>
+                                        <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-600 transition-all group-hover:gap-3 group-hover:text-nobel-dark">Explore <ArrowRight size={13} /></span>
                                     </div>
                                 </motion.button>
                             ))}
@@ -976,7 +976,7 @@ export const CommunitiesPage: React.FC<CommunitiesProps> = ({ onBack, onClubSele
                             <Users size={28} className="mx-auto mb-4 text-neutral-300" />
                             <h2 className="font-sans text-xl font-medium tracking-tight text-neutral-900">No communities found</h2>
                             <p className="mt-2 text-sm text-neutral-500">Try a different name or category to find your people.</p>
-                            <button onClick={() => { setSearchTerm(''); setActiveCategory('All'); }} className="mt-5 text-xs font-semibold uppercase tracking-widest text-orange-700 hover:text-orange-900">Clear filters</button>
+                            <button onClick={() => { setSearchTerm(''); setActiveCategory('All'); }} className="mt-5 text-xs font-semibold uppercase tracking-widest text-nobel-dark hover:text-nobel-dark">Clear filters</button>
                         </div>
                     )}
                     <Crosshair className="bottom-0 left-0" />
