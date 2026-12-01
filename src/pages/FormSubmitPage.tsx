@@ -27,8 +27,19 @@ const FileUploadField = ({ fieldId, value, onChange }: { fieldId: string; value:
     if (file.size > 10 * 1024 * 1024) { alert("File must be under 10MB"); return; }
     setUploading(true);
     try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+
+      let uploadUserId = session?.user.id;
+      if (!uploadUserId) {
+        const { data, error: guestSessionError } = await supabase.auth.signInAnonymously();
+        if (guestSessionError) throw guestSessionError;
+        uploadUserId = data.user?.id ?? data.session?.user.id;
+      }
+      if (!uploadUserId) throw new Error("A secure guest upload session could not be created.");
+
       const ext = file.name.split('.').pop();
-      const path = `${fieldId}/${Date.now()}.${ext}`;
+      const path = `${uploadUserId}/${fieldId}/${Date.now()}.${ext}`;
       const { error } = await supabase.storage.from("form-uploads").upload(path, file);
       if (error) throw error;
       const { data: { publicUrl } } = supabase.storage.from("form-uploads").getPublicUrl(path);

@@ -9,7 +9,7 @@
 ## Selected security findings (Nov 26, 2026)
 - [x] Verify the requested table policies, safe read paths, and owner-bound uploads.
 - [x] Re-scan and update only the requested findings.
-- [ ] Confirm whether public form attachments should require sign-in; leave that upload rule unchanged until answered.
+- [x] Secure public form attachments with owner-bound uploads while preserving anonymous responses through temporary guest identities.
 
 ## History light mode and SEO panel
 - [x] Add a saved light/dark mode switch to the Recently Visited history panel.
