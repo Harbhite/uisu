@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PageWrapper from "./components/PageWrapper";
@@ -254,6 +254,7 @@ const CommandPalette = lazy(() => import("./components/CommandPalette").then(m =
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <MotionConfig reducedMotion="user">
     <TooltipProvider>
       <Toaster />
       <Sonner />
@@ -266,6 +267,7 @@ const App = () => (
         </Suspense>
       </ErrorBoundary>
     </TooltipProvider>
+    </MotionConfig>
   </QueryClientProvider>
 );
 
