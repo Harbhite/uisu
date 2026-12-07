@@ -500,9 +500,11 @@ const Index = () => {
                 <RevealHeader className="font-serif text-5xl text-ui-blue mb-6">Historical Path</RevealHeader>
                 <p className="text-lg text-slate-600 leading-relaxed font-light">The history of the Union is written in the ink of intellectualism and the sweat of struggle. Trace the defining moments.</p>
               </div>
-              <Link to="/history" className="shrink-0 px-8 py-3 bg-ui-blue text-white rounded-none text-xs font-bold uppercase tracking-widest border border-ui-blue shadow-lg hover:bg-nobel-gold hover:text-ui-blue transition-colors">
-                Explore full history
-              </Link>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="shrink-0">
+                <Link to="/history" className="block px-8 py-3 bg-ui-blue text-white rounded-none text-xs font-bold uppercase tracking-widest border border-ui-blue shadow-lg">
+                  Explore full history
+                </Link>
+              </motion.div>
             </div>
             <TimelineDiagram />
           </div>
