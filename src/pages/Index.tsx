@@ -196,6 +196,7 @@ const Index = () => {
   const [upcomingEvents, setUpcomingEvents] = useState<{id: string; title: string; date: string; category: string}[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsError, setEventsError] = useState(false);
+  const [archiveCounts, setArchiveCounts] = useState<{ documents: number | null; leaders: number | null }>({ documents: null, leaders: null });
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -280,6 +281,27 @@ const Index = () => {
     return () => controller.abort();
   }, [fetchExecutives, fetchUpcomingEvents]);
 
+  // Live archive totals for the stats band (replaces hardcoded numbers).
+  useEffect(() => {
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const [docs, leaders] = await Promise.all([
+          supabase.from("documents").select("id", { count: "exact", head: true }).abortSignal(controller.signal),
+          supabase.from("leaders").select("id", { count: "exact", head: true }).abortSignal(controller.signal),
+        ]);
+        if (controller.signal.aborted) return;
+        setArchiveCounts({
+          documents: docs.error ? null : docs.count,
+          leaders: leaders.error ? null : leaders.count,
+        });
+      } catch {
+        /* keep the placeholders */
+      }
+    })();
+    return () => controller.abort();
+  }, []);
+
   const handleLogout = async () => {
     await signOut();
   };
@@ -312,17 +334,19 @@ const Index = () => {
     { title: "The Republics", subtitle: "Halls of Residence", icon: MapPin, color: "bg-ui-dark", href: "/campus-map" },
   ];
 
+  // Sources: Wikiquote (Wole Soyinka, quote from The Man Died, 1972, p. 13); Wikipedia: Segun Okeowo, Ali Must Go,
+  // Thomas Adeoye Lambo (Adepeju), University of Ibadan.
   const giants = [
-    { name: "Wole Soyinka", quote: "The man dies in all who keep silent in the face of tyranny.", role: "Sigmate & Nobel Laureate" },
-    { name: "Segun Okeowo", quote: "Education is a right, not a privilege for the few.", role: "1978 Union President" },
-    { name: "Kunle Adepeju", quote: "His sacrifice fueled the fire of student consciousness forever.", role: "Union Martyr" }
+    { name: "Wole Soyinka", text: "The man dies in all who keep silent in the face of tyranny.", isQuote: true, role: "Nobel Laureate & UI Alumnus", source: "The Man Died (1972)" },
+    { name: "Segun Okeowo", text: "Led the 1978 \u201cAli Must Go\u201d protests as President of the National Union of Nigerian Students.", isQuote: false, role: "NUNS President, 1978", source: "" },
+    { name: "Kunle Adepeju", text: "A University of Ibadan student killed by police at a protest during Prof. Lambo\u2019s vice-chancellorship (1967\u201371).", isQuote: false, role: "Student Martyr", source: "" }
   ];
 
-  const stats = [
-    { label: "Founded", val: "1948" },
-    { label: "Documents", val: "12,000+" },
-    { label: "Presidents", val: "76+" },
-    { label: "Students", val: "35k" }
+  const stats: { label: string; val: string | number | null }[] = [
+    { label: "UI Founded", val: "1948" },
+    { label: "Archive Documents", val: archiveCounts.documents },
+    { label: "Leaders on Record", val: archiveCounts.leaders },
+    { label: "Students (approx.)", val: "33k" }
   ];
 
 
@@ -420,7 +444,7 @@ const Index = () => {
               <p className="text-lg text-slate-500 font-medium">First and Best.</p>
             </div>
             <div className="md:col-span-7 text-xl text-slate-800 leading-relaxed space-y-6 font-light">
-              <p>Founded in 1948, the University of Ibadan Students' Union is the <strong>oldest and most prestigious</strong> student body in Nigeria.</p>
+              <p>Founded in 1948, the University of Ibadan Students' Union represents the students of <strong>Nigeria's oldest degree-awarding university</strong>.</p>
               <p>From the anti-colonial struggles to the fight for democracy, Uites have always stood on the side of the people. This archive serves to document that rich history, structure, and culture.</p>
               <div className="pt-4">
                 <Link to="/governance" className="group flex items-center gap-2 text-ui-blue font-bold uppercase tracking-widest text-sm">
@@ -480,15 +504,23 @@ const Index = () => {
                 >
                   <div>
                     <Quote className="text-nobel-gold/20 mb-6 group-hover:text-nobel-gold transition-colors duration-500" size={40} />
-                    <p className="text-lg font-serif italic text-ui-blue leading-relaxed mb-8">"{giant.quote}"</p>
+                    <p className="text-lg font-serif italic text-ui-blue leading-relaxed mb-8">{giant.isQuote ? `\u201c${giant.text}\u201d` : giant.text}</p>
                   </div>
                   <div>
                     <h3 className="font-bold text-sm uppercase tracking-widest text-ui-blue">{giant.name}</h3>
                     <p className="text-xs text-slate-500 uppercase tracking-tighter mt-1">{giant.role}</p>
+                    {giant.source ? <p className="text-xs text-slate-500 italic mt-1">{giant.source}</p> : null}
                   </div>
                 </motion.div>
               ))}
             </div>
+            <p className="max-w-6xl mx-auto mt-10 text-xs text-slate-500 text-center">
+              Sources:{" "}
+              <a className="underline" href="https://en.wikiquote.org/wiki/Wole_Soyinka" target="_blank" rel="noopener noreferrer">Wikiquote: Wole Soyinka</a>,{" "}
+              <a className="underline" href="https://en.wikipedia.org/wiki/Segun_Okeowo" target="_blank" rel="noopener noreferrer">Wikipedia: Segun Okeowo</a>,{" "}
+              <a className="underline" href="https://en.wikipedia.org/wiki/Ali_Must_Go" target="_blank" rel="noopener noreferrer">Ali Must Go</a>,{" "}
+              <a className="underline" href="https://en.wikipedia.org/wiki/Thomas_Adeoye_Lambo" target="_blank" rel="noopener noreferrer">Thomas Adeoye Lambo</a>.
+            </p>
           </div>
         </section>
 
@@ -522,7 +554,7 @@ const Index = () => {
                   <div className="w-12 h-12 flex-shrink-0 bg-white/10 flex items-center justify-center border border-white/10"><Award className="text-nobel-gold" /></div>
                   <div>
                     <h3 className="font-bold uppercase tracking-widest text-sm mb-2">The Shield</h3>
-                    <p className="text-slate-400 text-sm font-light leading-relaxed">Representing the defense of student rights and the preservation of welfare since the 1948 charter.</p>
+                    <p className="text-slate-400 text-sm font-light leading-relaxed">Representing the defense of student rights and the preservation of welfare since the University\u2019s founding in 1948.</p>
                   </div>
                 </div>
                 <div className="flex gap-6">
@@ -590,7 +622,7 @@ const Index = () => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               {stats.map((stat, i) => (
                 <div key={i} className="group">
-                  <div className="text-3xl font-serif text-ui-blue group-hover:text-nobel-gold transition-colors">{stat.val}</div>
+                  <div className="text-3xl font-serif text-ui-blue group-hover:text-nobel-gold transition-colors">{typeof stat.val === "number" ? stat.val.toLocaleString() : (stat.val ?? "\u2014")}</div>
                   <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mt-2">{stat.label}</div>
                 </div>
               ))}
