@@ -277,13 +277,3 @@ html {
 .animate-pulse-soft {
   animation: pulse-soft 3s ease-in-out infinite;
 }
-
-/* Respect users who ask the OS to reduce motion */
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none;
-  }
-  html {
-    scroll-behavior: auto;
-  }
-}
