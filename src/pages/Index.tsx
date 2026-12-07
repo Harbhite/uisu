@@ -120,30 +120,48 @@ interface ParallaxCardProps {
 
 const ParallaxCard = ({ title, subtitle, icon: Icon, color, href, progress, index }: ParallaxCardProps) => {
   const x = useTransform(progress, [0, 1], [index * 50, index * -50]);
-
+  
   return (
-    <motion.div
+    <motion.div 
       style={{ x }}
       whileHover={{ y: -8, scale: 1.03 }}
-      className={`relative w-64 h-80 ${color} flex-shrink-0 shadow-xl border border-white/10 overflow-hidden group transition-all duration-300 snap-center rounded-none`}
+      animate={{ 
+        y: [0, -3, 0],
+      }}
+      transition={{
+        y: { duration: 2.5 + index * 0.3, repeat: Infinity, ease: "easeInOut" },
+      }}
+      className={`relative w-64 h-80 ${color} flex-shrink-0 cursor-pointer shadow-xl border border-white/10 overflow-hidden group transition-all duration-300 snap-center rounded-none`}
     >
-      <Link to={href} className="absolute inset-0 p-6 flex flex-col justify-between z-10 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
+      <Link to={href} className="absolute inset-0 p-6 flex flex-col justify-between z-10 text-white">
         <div className="flex justify-between items-start">
-          <div className="p-2.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-none">
-            <Icon size={24} aria-hidden="true" />
-          </div>
-          <div className="w-8 h-8 flex items-center justify-center border border-white/20 rounded-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-300 group-hover:rotate-45">
-            <ArrowRight size={14} aria-hidden="true" />
+          <motion.div 
+            className="p-2.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-none"
+            animate={{ scale: [1, 1.05, 1] }}
+            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: index * 0.2 }}
+          >
+            <Icon size={24} />
+          </motion.div>
+          <div className="w-8 h-8 flex items-center justify-center border border-white/20 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:rotate-45">
+            <ArrowRight size={14} />
           </div>
         </div>
-
+        
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] opacity-70 mb-2 truncate">{subtitle}</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.3em] opacity-60 mb-2 truncate">{subtitle}</p>
           <h3 className="font-serif text-2xl leading-none tracking-tight">{title}</h3>
-          <div className="w-0 group-hover:w-10 group-focus-within:w-10 h-0.5 bg-nobel-gold mt-3 transition-all duration-500" />
+          <motion.div 
+            className="w-0 group-hover:w-10 h-0.5 bg-nobel-gold mt-3 transition-all duration-500"
+            animate={{ opacity: [0.7, 1, 0.7] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          />
         </div>
       </Link>
-      <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-br from-white/5 to-transparent pointer-events-none opacity-50" />
+      <motion.div 
+        className="absolute top-0 right-0 w-full h-full bg-gradient-to-br from-white/5 to-transparent pointer-events-none"
+        animate={{ opacity: [0.3, 0.6, 0.3] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      />
       <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-black/20 rounded-full blur-3xl group-hover:bg-nobel-gold/10 transition-colors duration-700"></div>
     </motion.div>
   );
