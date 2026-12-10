@@ -16,3 +16,9 @@
 - [x] Expand the admin SEO panel with route selection, search/social previews, sitewide metadata checks, issue navigation, and copyable tags.
 - [x] Verify saved theme persistence after reload and phone-sized layout; test SEO route preview, audit, and generated-tag helpers.
 - [ ] Browser-check admin SEO panel selection and clipboard action; blocked because no administrator session is available in this preview.
+
+## Quizlets discovery, scholarships, and SEO editing
+- [ ] Improve Quizlets search metadata, campus sharing actions, and popularity sorting using verified attempt totals.
+- [ ] Replace expired placeholder scholarships with currently open opportunities and official application links.
+- [ ] Add administrator-only per-page title, description, and social-image editing that updates browser and crawler metadata.
+- [ ] Test metadata overrides, popularity ordering, live scholarship records, and the GST111 WhatsApp share link.
