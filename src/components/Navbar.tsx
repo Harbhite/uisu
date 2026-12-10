@@ -52,12 +52,19 @@ ListItem.displayName = "ListItem"
 export const Navbar = ({ isMenuOpen, setIsMenuOpen, user, handleLogout }: NavbarProps) => {
   const navigate = useNavigate();
   const { isStaff } = useAdminCheck();
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <>
       {/* --- DESKTOP NAVBAR --- */}
-      <nav className="hidden md:flex fixed top-3 left-1/2 -translate-x-1/2 w-[96%] max-w-7xl z-50 justify-center transition-all duration-300 no-print">
-        <div className="w-full bg-gradient-to-r from-ui-dark/85 via-ui-dark/90 to-ui-dark/85 backdrop-blur-xl border border-white/15 shadow-xl rounded-2xl px-5 h-14 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <nav className={cn("hidden md:flex fixed top-3 left-1/2 -translate-x-1/2 w-[96%] z-50 justify-center transition-all duration-300 no-print", scrolled ? "max-w-5xl" : "max-w-7xl")}>
+        <div className={cn("w-full bg-gradient-to-r from-ui-dark/85 via-ui-dark/90 to-ui-dark/85 backdrop-blur-xl border border-white/15 shadow-xl px-5 grid grid-cols-[1fr_auto_1fr] items-center gap-4 transition-all duration-300", scrolled ? "rounded-full h-12" : "rounded-2xl h-14")}>
 
           {/* Left Navigation */}
           <div className="flex items-center justify-start">

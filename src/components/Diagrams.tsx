@@ -13,14 +13,14 @@ export const TimelineDiagram: React.FC = () => {
   ];
 
   return (
-    <div className="flex flex-col items-center p-8 bg-white rounded-xl shadow-sm border border-stone-200 my-8 w-full relative overflow-hidden">
-      <h3 className="font-serif text-2xl mb-2 text-ui-blue relative z-10">Historical Timeline</h3>
+    <div className="flex flex-col items-center p-8 md:p-12 bg-nobel-cream rounded-none border border-nobel-gold/30 my-8 w-full relative overflow-hidden">
+      <h3 className="font-editorial text-2xl mb-2 text-ui-blue relative z-10">Historical Timeline</h3>
       <p className="text-sm text-stone-500 mb-8 text-center max-w-md relative z-10">
         Trace the pivotal moments that shaped the Union.
       </p>
       
       <div className="relative w-full max-w-2xl z-10">
-         <div className="absolute top-8 left-0 w-full h-1 bg-stone-200 rounded-full"></div>
+         <div className="absolute top-8 left-0 w-full h-px bg-gradient-to-r from-nobel-gold via-nobel-gold/50 to-nobel-gold"></div>
          
          <div className="flex justify-between relative z-10 px-2">
              {eras.map((era) => (
