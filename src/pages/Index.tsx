@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react"
 import { motion, useScroll, useTransform, MotionValue } from "framer-motion";
 import { Users, BookOpen, Award, Star, ArrowRight, MapPin, Quote, Megaphone, ShieldCheck, Fingerprint, Calendar, GraduationCap, Brain, FileText, Calculator } from "lucide-react";
 import { Link } from "react-router-dom";
+import { TextRotate, CountUp, SectionLabel, GhostWord, MobileBottomBar } from "@/components/home/HomeBits";
 import { TimelineDiagram, StructureDiagram } from "@/components/Diagrams";
 import { AnnouncementsBanner } from "@/components/AnnouncementsBanner";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
@@ -23,6 +24,8 @@ import { ExamCountdown } from "@/components/ExamCountdown";
 const TowerScene = lazy(() => import("@/components/QuantumScene").then((m) => ({ default: m.TowerScene })));
 const CampusMap = lazy(() => import("@/components/CampusMap").then((m) => ({ default: m.CampusMap })));
 const TriviaSection = lazy(() => import("@/components/Trivia").then((m) => ({ default: m.TriviaSection })));
+
+const CARD_IMAGES = ["/archive/ibadan-gate-640.webp", "/archive/tekena-tamuno-640.webp"];
 
 // --- SUB-COMPONENTS ---
 
@@ -79,6 +82,13 @@ const toLocalDateString = (d: Date) => {
 };
 
 // new Date("2026-12-10") is parsed as UTC; parse date-only strings as local so the day never shifts.
+const eventDateParts = (value: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const date = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
+  if (Number.isNaN(date.getTime())) return { day: "\u2013", month: "" };
+  return { day: String(date.getDate()), month: date.toLocaleDateString("en-GB", { month: "short" }) };
+};
+
 const formatEventDate = (value: string) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   const date = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
@@ -116,9 +126,10 @@ interface ParallaxCardProps {
   href: string;
   progress: MotionValue<number>;
   index: number;
+  image?: string;
 }
 
-const ParallaxCard = ({ title, subtitle, icon: Icon, color, href, progress, index }: ParallaxCardProps) => {
+const ParallaxCard = ({ title, subtitle, icon: Icon, color, href, progress, index, image }: ParallaxCardProps) => {
   const x = useTransform(progress, [0, 1], [index * 50, index * -50]);
   
   return (
@@ -131,9 +142,15 @@ const ParallaxCard = ({ title, subtitle, icon: Icon, color, href, progress, inde
       transition={{
         y: { duration: 2.5 + index * 0.3, repeat: Infinity, ease: "easeInOut" },
       }}
-      className={`relative w-64 h-80 ${color} flex-shrink-0 cursor-pointer shadow-xl border border-white/10 overflow-hidden group transition-all duration-300 snap-center rounded-none`}
+      className={`relative w-64 h-80 ${color} flex-shrink-0 cursor-pointer shadow-xl border border-white/10 ring-1 ring-inset ring-white/10 overflow-hidden group transition-all duration-300 snap-center rounded-none`}
     >
-      <Link to={href} className="absolute inset-0 p-6 flex flex-col justify-between z-10 text-white">
+      {image ? (
+        <>
+          <img src={image} alt="" loading="lazy" decoding="async" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover grayscale opacity-30 mix-blend-luminosity" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+        </>
+      ) : null}
+      <Link to={href} className="absolute inset-0 p-6 flex flex-col justify-between z-10 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
         <div className="flex justify-between items-start">
           <motion.div 
             className="p-2.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-none"
@@ -149,7 +166,7 @@ const ParallaxCard = ({ title, subtitle, icon: Icon, color, href, progress, inde
         
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.3em] opacity-60 mb-2 truncate">{subtitle}</p>
-          <h3 className="font-serif text-2xl leading-none tracking-tight">{title}</h3>
+          <h3 className="font-editorial text-2xl leading-none tracking-tight">{title}</h3>
           <motion.div 
             className="w-0 group-hover:w-10 h-0.5 bg-nobel-gold mt-3 transition-all duration-500"
             animate={{ opacity: [0.7, 1, 0.7] }}
@@ -193,7 +210,7 @@ const Index = () => {
   const [executives, setExecutives] = useState<ExecutiveLeader[]>([]);
   const [executivesLoading, setExecutivesLoading] = useState(true);
   const [executivesError, setExecutivesError] = useState(false);
-  const [upcomingEvents, setUpcomingEvents] = useState<{id: string; title: string; date: string; category: string}[]>([]);
+  const [upcomingEvents, setUpcomingEvents] = useState<{id: string; title: string; date: string; day: string; month: string; category: string}[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [eventsError, setEventsError] = useState(false);
   const [archiveCounts, setArchiveCounts] = useState<{ documents: number | null; leaders: number | null }>({ documents: null, leaders: null });
@@ -262,6 +279,7 @@ const Index = () => {
           id: e.id,
           title: e.title,
           date: formatEventDate(e.event_date),
+          ...eventDateParts(e.event_date),
           category: e.event_type || 'Event'
         }));
         setUpcomingEvents(mapped);
@@ -342,16 +360,16 @@ const Index = () => {
     { name: "Kunle Adepeju", text: "A University of Ibadan student killed by police at a protest during Prof. Lambo\u2019s vice-chancellorship (1967\u201371).", isQuote: false, role: "Student Martyr", source: "" }
   ];
 
-  const stats: { label: string; val: string | number | null }[] = [
+  const stats: { label: string; val: string | number | null; suffix?: string }[] = [
     { label: "UI Founded", val: "1948" },
     { label: "Archive Documents", val: archiveCounts.documents },
     { label: "Leaders on Record", val: archiveCounts.leaders },
-    { label: "Students (approx.)", val: "33k" }
+    { label: "Students (approx.)", val: 33, suffix: "k" }
   ];
 
 
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900 font-sans selection:bg-nobel-gold selection:text-white overflow-x-hidden">
+    <div className="home-root min-h-dvh bg-nobel-cream text-slate-900 font-sans selection:bg-nobel-gold selection:text-white overflow-x-hidden pb-16 md:pb-0">
       <SEO
         title="UISU SPACE"
         description="The official digital space of the University of Ibadan Students' Union (UISU). Preserving legacy, celebrating leadership, powering the future."
@@ -388,25 +406,33 @@ const Index = () => {
       />
 
       {/* Hero Section */}
-      <header className="relative min-h-dvh flex flex-col items-center justify-center pt-32 pb-20 overflow-hidden bg-white">
+      <header className="relative min-h-dvh flex flex-col items-center justify-center pt-32 pb-20 overflow-hidden bg-nobel-cream">
         <div className="absolute inset-0 opacity-20 pointer-events-none noise-overlay mix-blend-multiply"></div>
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <img src="/archive/ibadan-gate-1600.webp" alt="" decoding="async" className="h-full w-full object-cover grayscale opacity-[0.16]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-nobel-cream/50 via-nobel-cream/85 to-nobel-cream" />
+          <div className="absolute inset-0 bg-ui-blue/[0.06] mix-blend-multiply" />
+        </div>
         <div className="container mx-auto px-6 text-center relative z-10">
           <h1 className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 mb-6">
-            <motion.span initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }} className="text-7xl md:text-9xl font-bold tracking-tighter text-ui-blue">UNION</motion.span>
+            <motion.span initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }} className="text-[clamp(3.5rem,13vw,8.5rem)] leading-[0.9] font-bold tracking-[-0.045em] text-ui-blue">UNION</motion.span>
             <motion.span aria-hidden="true" animate={{ rotate: 360 }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }} className="text-6xl md:text-8xl text-nobel-gold inline-flex"><Star size={80} fill="currentColor" /></motion.span>
-            <motion.span initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }} className="text-7xl md:text-9xl font-serif italic text-ui-blue">Legacy</motion.span>
+            <motion.span initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }} className="text-[clamp(3.5rem,13vw,8.5rem)] leading-[0.9] font-editorial font-medium italic tracking-[-0.03em] text-ui-blue">Legacy</motion.span>
           </h1>
+          <div className="mx-auto mb-5 h-px w-28 bg-gradient-to-r from-transparent via-nobel-gold to-transparent" aria-hidden="true" />
+          <TextRotate className="mb-8 text-sm md:text-base font-semibold uppercase tracking-[0.35em] text-nobel-gold" phrases={["Study smarter", "Know your history", "Meet your leaders", "Find what's on"]} />
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="text-xl md:text-2xl text-slate-600 max-w-2xl mx-auto mb-16 leading-relaxed">
             Platform packed with <span className="bg-slate-100 px-2 rounded-none text-ui-blue font-medium">History</span> & <span className="bg-slate-100 px-2 rounded-none text-ui-blue font-medium">Intellectualism</span>. Preserving the Aluta spirit since 1948.
           </motion.p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 -mt-8 mb-16">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 -mt-8 mb-6">
             <Link to="/resources" className="inline-flex items-center gap-2 px-8 py-4 bg-ui-blue text-white text-xs font-bold uppercase tracking-widest border border-ui-blue hover:bg-nobel-gold hover:text-ui-blue transition-colors">
               Start studying <ArrowRight size={14} aria-hidden="true" />
             </Link>
-            <Link to="/history" className="inline-flex items-center gap-2 px-8 py-4 bg-white text-ui-blue text-xs font-bold uppercase tracking-widest border border-ui-blue hover:bg-slate-100 transition-colors">
+            <Link to="/history" className="inline-flex items-center gap-2 px-8 py-4 bg-transparent text-ui-blue text-xs font-bold uppercase tracking-widest border border-ui-blue hover:bg-white transition-colors">
               Explore the history
             </Link>
           </div>
+          <p className="mb-4 text-xs uppercase tracking-[0.3em] text-slate-500">University of Ibadan · est. 1948 · ~33k students</p>
           
           {/* Horizontal Card Scroller with Parallax */}
           <div ref={scrollRef} className="w-full relative mt-12 md:mt-20">
@@ -419,7 +445,8 @@ const Index = () => {
                   title={card.title} 
                   subtitle={card.subtitle} 
                   icon={card.icon} 
-                  color={card.color} 
+                  color={card.color}
+                  image={CARD_IMAGES[index % CARD_IMAGES.length]}
                   href={card.href} 
                 />
               ))}
@@ -435,12 +462,12 @@ const Index = () => {
         </div>
         
         {/* Introduction Section */}
-        <section id="introduction" className="py-24 bg-slate-50 relative overflow-hidden">
+        <section id="introduction" className="py-20 md:py-28 bg-nobel-cream relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-nobel-gold/10 rounded-none blur-3xl -translate-y-1/2 translate-x-1/2"></div>
           <div className="container mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-12 items-start relative z-10">
             <div className="md:col-span-5">
-              <div className="inline-block mb-3 px-3 py-1 bg-ui-blue/10 text-ui-blue text-xs font-bold tracking-widest uppercase rounded-none border border-ui-blue/10">About Us</div>
-              <RevealHeader className="font-serif text-5xl md:text-6xl mb-6 leading-tight text-ui-blue">The Father of <br/><span className="italic text-nobel-gold">Intellectual Unionism.</span></RevealHeader>
+              <SectionLabel num="01" className="mb-5">About Us</SectionLabel>
+              <RevealHeader className="font-editorial text-5xl md:text-6xl mb-6 leading-tight text-ui-blue">The Father of <br/><span className="italic text-nobel-gold">Intellectual Unionism.</span></RevealHeader>
               <p className="text-lg text-slate-500 font-medium">First and Best.</p>
             </div>
             <div className="md:col-span-7 text-xl text-slate-800 leading-relaxed space-y-6 font-light">
@@ -456,12 +483,13 @@ const Index = () => {
         </section>
 
         {/* Study Tools Section */}
-        <section id="study" className="py-24 bg-white border-t border-slate-100">
-          <div className="container mx-auto px-6">
+        <section id="study" className="overflow-hidden relative py-20 md:py-28 bg-white border-t border-slate-100">
+          <GhostWord className="-top-2 right-2">STUDY</GhostWord>
+          <div className="relative z-10 container mx-auto px-6">
             <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
               <div className="max-w-2xl">
-                <span className="text-xs font-bold uppercase tracking-[0.4em] text-slate-500 mb-3 block">For every Uite</span>
-                <RevealHeader className="font-serif text-5xl text-ui-blue">Walk into every exam <span className="italic text-nobel-gold">prepared.</span></RevealHeader>
+                <SectionLabel num="02" className="mb-4">For every Uite</SectionLabel>
+                <RevealHeader className="font-editorial text-5xl text-ui-blue">Walk into every exam <span className="italic text-nobel-gold">prepared.</span></RevealHeader>
               </div>
               <Link to="/resources" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ui-blue hover:text-nobel-gold transition-colors">
                 All resources <ArrowRight size={14} aria-hidden="true" />
@@ -476,7 +504,7 @@ const Index = () => {
               ].map((tool) => (
                 <Link key={tool.title} to={tool.href} className="group block p-8 border border-slate-200 bg-slate-50 hover:border-nobel-gold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
                   <tool.icon className="text-nobel-gold mb-6" size={28} aria-hidden="true" />
-                  <h3 className="font-serif text-2xl text-ui-blue mb-2 group-hover:text-nobel-gold transition-colors">{tool.title}</h3>
+                  <h3 className="font-editorial text-2xl text-ui-blue mb-2 group-hover:text-nobel-gold transition-colors">{tool.title}</h3>
                   <p className="text-sm text-slate-600 leading-relaxed">{tool.text}</p>
                 </Link>
               ))}
@@ -485,11 +513,12 @@ const Index = () => {
         </section>
 
         {/* Giants of Aluta Section */}
-        <section className="py-24 bg-white border-y border-slate-100 overflow-hidden">
-          <div className="container mx-auto px-6">
+        <section className="relative py-20 md:py-28 bg-nobel-cream border-y border-slate-100 overflow-hidden">
+          <GhostWord className="top-4 -left-2">LEGACY</GhostWord>
+          <div className="relative z-10 container mx-auto px-6">
             <div className="text-center mb-16">
-              <span className="text-xs font-bold uppercase tracking-[0.4em] text-slate-500 mb-4 block">Alumni Legacy</span>
-              <RevealHeader className="font-serif text-5xl text-ui-blue">Giants of <span className="italic text-slate-500">Aluta</span></RevealHeader>
+              <SectionLabel num="03" className="mb-5 justify-center">Alumni Legacy</SectionLabel>
+              <RevealHeader className="font-editorial text-5xl text-ui-blue">Giants of <span className="italic text-slate-500">Aluta</span></RevealHeader>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-12 max-w-6xl mx-auto">
@@ -500,11 +529,12 @@ const Index = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="p-8 border-l-2 border-nobel-gold bg-slate-50 flex flex-col justify-between h-full group"
+                  className="relative overflow-hidden p-8 border-l-2 border-nobel-gold bg-white shadow-sm flex flex-col justify-between h-full group"
                 >
                   <div>
-                    <Quote className="text-nobel-gold/20 mb-6 group-hover:text-nobel-gold transition-colors duration-500" size={40} />
-                    <p className="text-lg font-serif italic text-ui-blue leading-relaxed mb-8">{giant.isQuote ? `\u201c${giant.text}\u201d` : giant.text}</p>
+                    <Quote aria-hidden="true" className="absolute -top-3 -right-3 text-nobel-gold/10 group-hover:text-nobel-gold/30 transition-colors duration-500" size={120} />
+                    <span className="mb-6 block h-px w-8 bg-nobel-gold" aria-hidden="true" />
+                    <p className="relative z-10 text-lg font-editorial italic text-ui-blue leading-relaxed mb-8">{giant.isQuote ? `\u201c${giant.text}\u201d` : giant.text}</p>
                   </div>
                   <div>
                     <h3 className="font-bold text-sm uppercase tracking-widest text-ui-blue">{giant.name}</h3>
@@ -525,11 +555,13 @@ const Index = () => {
         </section>
 
         {/* Timeline Section */}
-        <section id="history" className="py-24 bg-slate-50">
-          <div className="container mx-auto px-6">
+        <section id="history" className="overflow-hidden relative py-20 md:py-28 bg-white">
+          <GhostWord className="-top-2 right-0">HISTORY</GhostWord>
+          <div className="relative z-10 container mx-auto px-6">
             <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
               <div className="max-w-2xl">
-                <RevealHeader className="font-serif text-5xl text-ui-blue mb-6">Historical Path</RevealHeader>
+                <SectionLabel num="04" className="mb-4">The Record</SectionLabel>
+                <RevealHeader className="font-editorial text-5xl text-ui-blue mb-6">Historical Path</RevealHeader>
                 <p className="text-lg text-slate-600 leading-relaxed font-light">The history of the Union is written in the ink of intellectualism and the sweat of struggle. Trace the defining moments.</p>
               </div>
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="shrink-0">
@@ -543,18 +575,18 @@ const Index = () => {
         </section>
 
         {/* Union Symbols Section */}
-        <section className="py-24 bg-ui-blue text-white relative overflow-hidden">
+        <section className="py-20 md:py-28 bg-gradient-to-br from-ui-deep via-ui-blue to-ui-dark text-white relative overflow-hidden">
           <div className="absolute inset-0 noise-overlay opacity-5 mix-blend-overlay"></div>
           <div className="container mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-20 relative z-10">
             <div>
-              <span className="text-nobel-gold text-xs font-bold uppercase tracking-[0.4em] mb-4 block">Union Lore</span>
-              <RevealHeader className="font-serif text-5xl mb-8">The Union <span className="italic text-slate-400">Symbols</span></RevealHeader>
+              <SectionLabel num="05" tone="dark" className="mb-5">Union Lore</SectionLabel>
+              <RevealHeader className="font-editorial text-5xl mb-8">The Union <span className="italic text-slate-400">Symbols</span></RevealHeader>
               <div className="space-y-12">
                 <div className="flex gap-6">
                   <div className="w-12 h-12 flex-shrink-0 bg-white/10 flex items-center justify-center border border-white/10"><Award className="text-nobel-gold" /></div>
                   <div>
                     <h3 className="font-bold uppercase tracking-widest text-sm mb-2">The Shield</h3>
-                    <p className="text-slate-400 text-sm font-light leading-relaxed">Representing the defense of student rights and the preservation of welfare since the University\u2019s founding in 1948.</p>
+                    <p className="text-slate-400 text-sm font-light leading-relaxed">Representing the defense of student rights and the preservation of welfare since the University’s founding in 1948.</p>
                   </div>
                 </div>
                 <div className="flex gap-6">
@@ -573,10 +605,10 @@ const Index = () => {
                 </div>
               </div>
             </div>
-            <div className="bg-white/5 border border-white/10 p-12 relative overflow-hidden backdrop-blur-sm group">
+            <div className="bg-white/[0.04] border border-nobel-gold/40 p-12 relative overflow-hidden backdrop-blur-sm group shadow-[inset_0_0_0_6px_rgba(0,26,51,1),inset_0_0_0_7px_rgba(197,160,89,0.35)]">
               <div className="absolute -top-12 -right-12 text-white opacity-5 rotate-12 group-hover:rotate-45 transition-transform duration-1000"><Star size={300} fill="currentColor" /></div>
-              <h3 className="font-serif text-2xl text-nobel-gold mb-8 uppercase tracking-widest border-b border-white/10 pb-4">Union Anthem</h3>
-              <div className="font-serif text-lg text-slate-300 italic space-y-6 leading-relaxed">
+              <h3 className="font-editorial text-2xl text-nobel-gold mb-8 uppercase tracking-widest border-b border-white/10 pb-4">Union Anthem</h3>
+              <div className="font-editorial text-lg md:text-xl text-slate-200 italic space-y-8 leading-loose">
                 <p>The First and the Best in the land,<br/>Forever we'll stand hand in hand,<br/>With truth and with knowledge we'll lead,<br/>Meeting every student's need.</p>
                 <p>Aluta! Continua!<br/>Our struggle is not in vain,<br/>Victoria! Ascerta!<br/>The Union shall rise again.</p>
               </div>
@@ -585,13 +617,14 @@ const Index = () => {
         </section>
 
         {/* Governance Structure Section */}
-        <section className="py-24 bg-white">
+        <section className="py-20 md:py-28 bg-white">
           <div className="container mx-auto px-6 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
               <div className="order-2 lg:order-1 w-full"><StructureDiagram /></div>
               <div className="order-1 lg:order-2">
                 <div className="inline-flex items-center gap-2 px-3 py-1 bg-ui-blue text-white text-xs font-bold tracking-widest uppercase rounded-none mb-6">GOVERNANCE</div>
-                <RevealHeader className="font-serif text-5xl mb-6 text-ui-blue">Power Structure</RevealHeader>
+                <SectionLabel num="06" className="mb-4">Governance</SectionLabel>
+              <RevealHeader className="font-editorial text-5xl mb-6 text-ui-blue">Power Structure</RevealHeader>
                 <p className="text-xl text-slate-500 mb-6 leading-relaxed font-light italic">Checks, balances, and constitutional integrity.</p>
                 <p className="text-lg text-slate-500 leading-relaxed mb-8 font-light">The <strong>CEC</strong> executes, the <strong>SRC</strong> legislates, and the <strong>Judiciary</strong> interprets. A model republic within the ivory tower.</p>
                 <Link to="/governance" className="flex items-center gap-2 text-nobel-gold font-bold uppercase tracking-wider text-xs hover:text-ui-blue transition-colors group">
@@ -603,10 +636,11 @@ const Index = () => {
         </section>
 
         {/* Halls of Residence Section */}
-        <section id="halls" className="py-24 bg-slate-50">
+        <section id="halls" className="py-20 md:py-28 bg-nobel-cream">
           <div className="container mx-auto px-6">
             <div className="text-center mb-16">
-              <RevealHeader className="font-serif text-5xl mb-4 text-ui-blue uppercase tracking-tighter">The Nations</RevealHeader>
+              <SectionLabel num="07" className="mb-4 justify-center">Residence</SectionLabel>
+              <RevealHeader className="font-editorial text-5xl mb-4 text-ui-blue uppercase tracking-tighter">The Nations</RevealHeader>
               <p className="text-xs text-slate-500 uppercase tracking-[0.5em] font-bold">Halls of Residence</p>
             </div>
             <div className="max-w-6xl mx-auto"><LazyOnView minHeight={560}><CampusMap /></LazyOnView></div>
@@ -614,15 +648,15 @@ const Index = () => {
         </section>
 
         {/* Stats Section */}
-        <section className="py-32 bg-white relative overflow-hidden border-t border-slate-100">
+        <section className="py-20 md:py-28 bg-white relative overflow-hidden border-t border-slate-100">
           <div className="container mx-auto px-6 text-center max-w-4xl">
             <div className="w-16 h-1 bg-nobel-gold mx-auto mb-12"></div>
-            <RevealHeader className="text-5xl md:text-6xl font-serif text-ui-blue leading-tight mb-12">Digitizing the <span className="italic text-slate-500">Intellectual Vanguard</span> for the Next Generation.</RevealHeader>
+            <RevealHeader className="text-5xl md:text-6xl font-editorial text-ui-blue leading-tight mb-12">Digitizing the <span className="italic text-slate-500">Intellectual Vanguard</span> for the Next Generation.</RevealHeader>
             <p className="text-xl text-slate-500 font-light leading-relaxed mb-16">The UISU Archive is not just a repository of dates; it is a live blueprint of how the "First and Best" navigated the currents of history. We preserve the legacy so that the future can build on a solid foundation of consciousness.</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
               {stats.map((stat, i) => (
-                <div key={i} className="group">
-                  <div className="text-3xl font-serif text-ui-blue group-hover:text-nobel-gold transition-colors">{typeof stat.val === "number" ? stat.val.toLocaleString() : (stat.val ?? "\u2014")}</div>
+                <div key={i} className="group px-4 md:border-l md:border-slate-200 md:first:border-l-0">
+                  <div className="font-editorial tabular-nums text-4xl md:text-5xl text-ui-blue group-hover:text-nobel-gold transition-colors">{typeof stat.val === "number" ? <><CountUp value={stat.val} />{stat.suffix}</> : (stat.val ?? "\u2014")}</div>
                   <div className="text-xs font-bold uppercase tracking-widest text-slate-500 mt-2">{stat.label}</div>
                 </div>
               ))}
@@ -636,19 +670,20 @@ const Index = () => {
         <LazyOnView minHeight={480}><TriviaSection /></LazyOnView>
 
         {/* Exam Countdown Widget */}
-        <section className="py-12 bg-slate-50">
+        <section className="py-12 bg-nobel-cream">
           <div className="container mx-auto px-6 max-w-5xl">
             <ExamCountdown />
           </div>
         </section>
 
         {/* Upcoming Events Section (New Feature) */}
-        <section className="py-24 bg-white border-y border-slate-100">
-          <div className="container mx-auto px-6">
+        <section className="overflow-hidden relative py-20 md:py-28 bg-white border-y border-slate-100">
+          <GhostWord className="top-6 left-2">EVENTS</GhostWord>
+          <div className="relative z-10 container mx-auto px-6">
              <div className="flex justify-between items-end mb-12">
                 <div>
-                   <span className="text-xs font-bold uppercase tracking-[0.4em] text-slate-500 mb-2 block">Calendar</span>
-                   <h2 className="font-serif text-4xl text-ui-blue">Upcoming <span className="italic text-nobel-gold">Events</span></h2>
+                   <SectionLabel num="08" className="mb-3">Calendar</SectionLabel>
+                   <h2 className="font-editorial text-4xl text-ui-blue">Upcoming <span className="italic text-nobel-gold">Events</span></h2>
                 </div>
                 <Link to="/events" className="hidden md:flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ui-blue hover:text-nobel-gold transition-colors">
                   View Full Calendar <ArrowRight size={14} />
@@ -656,12 +691,14 @@ const Index = () => {
              </div>
 
              {eventsLoading ? (
-               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+               <div className="divide-y divide-slate-200 border-y border-slate-200">
                  {[1, 2, 3].map((i) => (
-                   <div key={i} className="p-8 border border-slate-100 bg-slate-50">
-                     <Skeleton className="h-5 w-20 mb-4" />
-                     <Skeleton className="h-8 w-full mb-2" />
-                     <Skeleton className="h-4 w-24" />
+                   <div key={i} className="flex items-center gap-6 py-6">
+                     <Skeleton className="h-14 w-16" />
+                     <div className="flex-1 space-y-2">
+                       <Skeleton className="h-4 w-20" />
+                       <Skeleton className="h-6 w-2/3" />
+                     </div>
                    </div>
                  ))}
                </div>
@@ -671,22 +708,21 @@ const Index = () => {
                  <button type="button" onClick={() => fetchUpcomingEvents()} className="px-6 py-2 border border-ui-blue text-ui-blue text-xs font-bold uppercase tracking-widest hover:bg-ui-blue hover:text-white transition-colors">Try again</button>
                </div>
              ) : upcomingEvents.length > 0 ? (
-               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                 {upcomingEvents.map((event) => (
-                   <Link key={event.id} to="/events" className="group block p-8 border border-slate-100 bg-slate-50 hover:border-nobel-gold/50 transition-colors relative overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
-                      <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <Calendar size={64} />
+               <div className="divide-y divide-slate-200 border-y border-slate-200">
+                  {upcomingEvents.map((event) => (
+                    <Link key={event.id} to="/events" className="group flex items-center gap-5 md:gap-8 px-2 py-6 md:py-8 transition-colors hover:bg-nobel-cream/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
+                      <div className="w-16 md:w-20 shrink-0 border-r border-slate-200 pr-5 md:pr-8 text-center" aria-label={event.date}>
+                        <div className="font-editorial tabular-nums text-4xl md:text-5xl leading-none text-ui-blue group-hover:text-nobel-gold transition-colors">{event.day}</div>
+                        <div className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">{event.month}</div>
                       </div>
-                      <div className="relative z-10">
-                        <span className="px-3 py-1 bg-ui-blue/5 text-ui-blue text-xs font-bold uppercase tracking-widest rounded-full mb-4 inline-block">{event.category}</span>
-                        <h3 className="font-serif text-2xl text-ui-blue mb-2 group-hover:text-nobel-gold transition-colors">{event.title}</h3>
-                        <p className="text-sm font-bold text-slate-500 flex items-center gap-2">
-                          <Calendar size={14} /> {event.date}
-                        </p>
+                      <div className="min-w-0 flex-1">
+                        <span className="mb-2 inline-block border-b border-nobel-gold/60 pb-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-ui-blue">{event.category}</span>
+                        <h3 className="truncate font-editorial text-xl md:text-2xl text-ui-blue group-hover:text-nobel-gold transition-colors">{event.title}</h3>
                       </div>
-                   </Link>
-                 ))}
-               </div>
+                      <ArrowRight className="shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-nobel-gold" size={20} aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
              ) : (
                <div className="text-center py-12 text-slate-500">
                  <Calendar size={48} className="mx-auto mb-4 opacity-30" />
@@ -703,21 +739,21 @@ const Index = () => {
         </section>
 
         {/* Campus Culture Section */}
-        <section className="py-24 bg-white border-t border-slate-200">
+        <section className="py-20 md:py-28 bg-nobel-cream border-t border-slate-200">
           <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-12">
-            <div className="md:col-span-5 relative min-h-[400px] bg-slate-50 rounded-none overflow-hidden shadow-sm border border-slate-200 group">
+            <div className="md:col-span-5 relative min-h-[420px] bg-gradient-to-b from-ui-lighter via-white to-nobel-cream rounded-none overflow-hidden shadow-premium border border-nobel-gold/30 ring-1 ring-inset ring-white/60 group">
               <LazyOnView className="absolute inset-0" minHeight={0}><TowerScene /></LazyOnView>
               <div className="absolute inset-0 bg-ui-blue/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
               <div className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-sm p-4 rounded-none border border-slate-200 text-center">
                 <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Iconic Architecture</span>
-                <p className="font-serif text-lg text-ui-blue">The Tower of Ibadan</p>
+                <p className="font-editorial text-lg text-ui-blue">The Tower of Ibadan</p>
               </div>
             </div>
             <div className="md:col-span-7 flex flex-col justify-center">
-              <RevealHeader className="font-serif text-5xl mb-8 text-ui-blue">Campus Culture</RevealHeader>
+              <RevealHeader className="font-editorial text-5xl mb-8 text-ui-blue">Campus Culture</RevealHeader>
               <p className="text-xl text-slate-600 mb-8 leading-relaxed font-light">Life as a Uite is unique. From the gyration at the SUB to the quiet study sessions at Kenneth Dike Library. The halls are nations with their own rich traditions.</p>
-              <div className="p-8 bg-slate-50 border-l-4 border-nobel-gold rounded-none shadow-inner">
-                <p className="font-serif italic text-2xl text-ui-blue mb-4 leading-relaxed">"The greatest weapon against tyranny is the sharp mind of the intellectual."</p>
+              <div className="p-8 bg-white border-l-4 border-nobel-gold rounded-none shadow-sm">
+                <p className="font-editorial italic text-2xl text-ui-blue mb-4 leading-relaxed">"The greatest weapon against tyranny is the sharp mind of the intellectual."</p>
                 <p className="text-xs font-bold uppercase tracking-[0.3em] text-slate-500">System Command Vanguard</p>
               </div>
             </div>
@@ -725,23 +761,21 @@ const Index = () => {
         </section>
 
         {/* Executives Preview Section */}
-        <section className="py-24 bg-slate-50 border-t border-slate-200">
-          <div className="container mx-auto px-6">
+        <section className="overflow-hidden relative py-20 md:py-28 bg-white border-t border-slate-200">
+          <GhostWord className="-top-2 right-2">LEADERS</GhostWord>
+          <div className="relative z-10 container mx-auto px-6">
             <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
               <div>
-                <div className="flex items-center gap-4 mb-4">
-                  <Star className="text-nobel-gold w-6 h-6" fill="currentColor" />
-                  <span className="text-xs font-bold tracking-[0.2em] uppercase text-slate-500">Leadership</span>
-                </div>
-                <RevealHeader className="font-serif text-5xl text-ui-blue">Meet The <span className="italic text-slate-500">Executives</span></RevealHeader>
+                <SectionLabel num="09" className="mb-4">Leadership</SectionLabel>
+                <RevealHeader className="font-editorial text-5xl text-ui-blue">Meet The <span className="italic text-slate-500">Executives</span></RevealHeader>
               </div>
             </div>
 
             {executivesLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-                    <Skeleton className="aspect-square w-full" />
+                  <div key={i} className="bg-white rounded-lg border-2 border-slate-200 overflow-hidden">
+                    <Skeleton className="aspect-[4/5] w-full" />
                     <div className="p-4 space-y-2">
                       <Skeleton className="h-6 w-3/4" />
                       <Skeleton className="h-4 w-1/2" />
@@ -775,6 +809,7 @@ const Index = () => {
 
         <NewsletterSection />
         <Footer />
+      <MobileBottomBar />
       </main>
       <BackToTop />
     </div>

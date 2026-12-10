@@ -18,6 +18,7 @@ export default {
         serif: ['"Playfair Display"', 'serif'],
         sans: ['"Inter"', 'sans-serif'],
         display: ['"Syne"', 'sans-serif'],
+        editorial: ['"Fraunces"', '"Playfair Display"', 'serif'],
       },
       fontSize: {
         xs: ['0.75rem', { lineHeight: '1rem' }],
@@ -36,6 +37,8 @@ export default {
         nobel: {
           gold: '#C5A059',
           cream: '#F9F8F4',
+          soft: '#DDC28F',
+          pressed: '#A98543',
           light: '#E8DCC8',
           dark: '#8B7A47',
         },
@@ -44,6 +47,7 @@ export default {
           dark: '#002244',
           light: '#0052A3',
           lighter: '#E6F0FF',
+          deep: '#001A33',
         },
         slate: {
           50: '#f8fafc',
