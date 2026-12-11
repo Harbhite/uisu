@@ -25,8 +25,6 @@ const TowerScene = lazy(() => import("@/components/QuantumScene").then((m) => ({
 const CampusMap = lazy(() => import("@/components/CampusMap").then((m) => ({ default: m.CampusMap })));
 const TriviaSection = lazy(() => import("@/components/Trivia").then((m) => ({ default: m.TriviaSection })));
 
-const CARD_IMAGES = ["/archive/ibadan-gate-640.webp", "/archive/tekena-tamuno-640.webp"];
-
 // --- SUB-COMPONENTS ---
 
 const LazyOnView = ({
@@ -121,6 +119,7 @@ const Marquee = () => (
 interface ParallaxCardProps {
   title: string;
   subtitle: string;
+  description: string;
   icon: React.ElementType;
   color: string;
   href: string;
@@ -129,63 +128,41 @@ interface ParallaxCardProps {
   image?: string;
 }
 
-const ParallaxCard = ({ title, subtitle, icon: Icon, color, href, progress, index, image }: ParallaxCardProps) => {
-  const x = useTransform(progress, [0, 1], [index * 50, index * -50]);
+const ParallaxCard = ({ title, subtitle, description, icon: Icon, color, href, progress, index, image }: ParallaxCardProps) => {
+  const x = useTransform(progress, [0, 1], [index * 34, index * -34]);
+  const imageY = useTransform(progress, [0, 1], [24, -24]);
   
   return (
     <motion.div 
       style={{ x }}
-      whileHover={{ y: -8, scale: 1.03 }}
-      animate={{ 
-        y: [0, -3, 0],
-      }}
-      transition={{
-        y: { duration: 2.5 + index * 0.3, repeat: Infinity, ease: "easeInOut" },
-      }}
-      className={`relative w-64 h-80 ${color} flex-shrink-0 cursor-pointer shadow-xl border border-white/10 ring-1 ring-inset ring-white/10 overflow-hidden group transition-all duration-300 snap-center rounded-3xl`}
+      whileHover={{ y: -8 }}
+      className={`relative h-[390px] w-[min(78vw,360px)] sm:h-[430px] sm:w-[340px] ${color} flex-shrink-0 cursor-pointer border border-white/15 overflow-hidden group transition-colors duration-500 snap-center`}
     >
       {image ? (
         <>
-          <img src={image} alt="" loading="lazy" decoding="async" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover grayscale opacity-30 mix-blend-luminosity" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+          <motion.img style={{ y: imageY, scale: 1.12 }} src={image} alt="" loading="lazy" decoding="async" aria-hidden="true" className="pointer-events-none absolute inset-0 h-[115%] w-full object-cover grayscale-[35%] opacity-55 transition-all duration-700 group-hover:grayscale-0 group-hover:opacity-75" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5" />
         </>
       ) : null}
-      <Link to={href} className="absolute inset-0 p-6 flex flex-col justify-between z-10 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
-        <div className="flex justify-between items-start">
-          <motion.div 
-            className="p-2.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-xl"
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: index * 0.2 }}
-          >
-            <Icon size={24} />
-          </motion.div>
-          <div className="w-8 h-8 flex items-center justify-center border border-white/20 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:rotate-45">
-            <ArrowRight size={14} />
-          </div>
+      <Link to={href} className="absolute inset-0 z-10 flex flex-col justify-between p-6 sm:p-7 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
+        <div className="flex items-start justify-between border-b border-white/30 pb-4">
+          <span className="font-mono text-xs tracking-[0.25em] text-white/75">0{index + 1} / 08</span>
+          <span className="grid h-11 w-11 place-items-center border border-white/45 bg-black/15 backdrop-blur-sm"><Icon size={21} strokeWidth={1.5} /></span>
         </div>
-        
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] opacity-60 mb-2 truncate">{subtitle}</p>
-          <h3 className="font-editorial text-2xl leading-none tracking-tight">{title}</h3>
-          <motion.div 
-            className="w-0 group-hover:w-10 h-0.5 bg-nobel-gold mt-3 transition-all duration-500"
-            animate={{ opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          />
+        <div className="max-w-[290px]">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.24em] text-nobel-gold">{subtitle}</p>
+          <h3 className="font-editorial text-4xl leading-[0.95] tracking-tight sm:text-[2.8rem]">{title}</h3>
+          <p className="mt-4 max-w-[28ch] text-sm leading-relaxed text-white/75">{description}</p>
+          <span className="mt-6 inline-flex items-center gap-3 border-b border-nobel-gold pb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white transition-colors group-hover:text-nobel-gold">Explore <ArrowRight size={14} aria-hidden="true" /></span>
         </div>
       </Link>
-      <motion.div 
-        className="absolute top-0 right-0 w-full h-full bg-gradient-to-br from-white/5 to-transparent pointer-events-none"
-        animate={{ opacity: [0.3, 0.6, 0.3] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-black/20 rounded-full blur-3xl group-hover:bg-nobel-gold/10 transition-colors duration-700"></div>
+      <span className="pointer-events-none absolute bottom-0 right-0 h-px w-0 bg-nobel-gold transition-all duration-700 group-hover:w-full" />
     </motion.div>
   );
 };
 
-const RevealHeader = ({ children, className }: { children?: React.ReactNode, className?: string }) => (
-  <motion.h2 initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.6, ease: "easeOut" }} className={className}>
+const RevealHeader = ({ children, className, id }: { children?: React.ReactNode, className?: string, id?: string }) => (
+  <motion.h2 id={id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-50px" }} transition={{ duration: 0.6, ease: "easeOut" }} className={className}>
     {children}
   </motion.h2>
 );
@@ -342,14 +319,14 @@ const Index = () => {
   ];
 
   const parallaxCards = [
-    { title: "Study Hub", subtitle: "AI Quizzes & Past Questions", icon: GraduationCap, color: "bg-emerald-900", href: "/resources" },
-    { title: "Our Leaders", subtitle: "Current Executive", icon: Users, color: "bg-ui-blue", href: "/current-leaders" },
-    { title: "Inks Vault", subtitle: "Creative Archive", icon: BookOpen, color: "bg-zinc-900", href: "/inks-vault" },
-    { title: "Announcements", subtitle: "News & Events", icon: Megaphone, color: "bg-red-900", href: "/announcements" },
-    { title: "Union History", subtitle: "1948 - Present", icon: Award, color: "bg-slate-800", href: "/history" },
-    { title: "Past Leaders", subtitle: "Presidents Since 1948", icon: Users, color: "bg-slate-700", href: "/past-leaders" },
-    { title: "Communities", subtitle: "Clubs & Societies", icon: Users, color: "bg-emerald-800", href: "/communities" },
-    { title: "The Republics", subtitle: "Halls of Residence", icon: MapPin, color: "bg-ui-dark", href: "/campus-map" },
+    { title: "Study Hub", subtitle: "Learn · 01", description: "Past questions, AI quizzes and tools to make every study session count.", icon: GraduationCap, color: "bg-emerald-950", href: "/resources", image: "/screenshots/documents.png" },
+    { title: "Our Leaders", subtitle: "People · 02", description: "Meet the students shaping the union and carrying its work forward.", icon: Users, color: "bg-ui-blue", href: "/current-leaders", image: "/archive/tekena-tamuno-640.webp" },
+    { title: "Inks Vault", subtitle: "Create · 03", description: "A living collection of ideas, expression and student creativity.", icon: BookOpen, color: "bg-zinc-900", href: "/inks-vault", image: "/screenshots/inks-vault.png" },
+    { title: "Announcements", subtitle: "What's on · 04", description: "The latest union updates, events and things worth showing up for.", icon: Megaphone, color: "bg-red-950", href: "/announcements", image: "/screenshots/announcements.png" },
+    { title: "Union History", subtitle: "Our story · 05", description: "Trace the voices, movements and moments behind a legacy since 1948.", icon: Award, color: "bg-slate-800", href: "/history", image: "/archive/ibadan-gate-1600.webp" },
+    { title: "Past Leaders", subtitle: "The record · 06", description: "Explore the presidents and people who built on the work before us.", icon: Users, color: "bg-slate-700", href: "/past-leaders", image: "/screenshots/past-leaders.png" },
+    { title: "Communities", subtitle: "Find your people · 07", description: "Discover the clubs and societies that make campus feel like yours.", icon: Users, color: "bg-emerald-900", href: "/communities", image: "/screenshots/communities.png" },
+    { title: "The Republics", subtitle: "On campus · 08", description: "Navigate halls, landmarks and the places that make Ibadan home.", icon: MapPin, color: "bg-ui-dark", href: "/campus-map", image: "/screenshots/campus-map.png" },
   ];
 
   // Sources: Wikiquote (Wole Soyinka, quote from The Man Died, 1972, p. 13); Wikipedia: Segun Okeowo, Ali Must Go,
@@ -434,26 +411,43 @@ const Index = () => {
           </div>
           <p className="mb-4 text-xs uppercase tracking-[0.3em] text-slate-500">University of Ibadan · est. 1948 · ~33k students</p>
           
-          {/* Horizontal Card Scroller with Parallax */}
-          <div ref={scrollRef} className="w-full relative mt-12 md:mt-20">
-            <div className="flex overflow-x-auto gap-2 pb-8 px-4 no-scrollbar snap-x snap-mandatory [&>:first-child]:ml-auto [&>:last-child]:mr-auto">
-              {parallaxCards.map((card, index) => (
-                <ParallaxCard 
-                  key={card.title}
-                  index={index} 
-                  progress={scrollYProgress} 
-                  title={card.title} 
-                  subtitle={card.subtitle} 
-                  icon={card.icon} 
-                  color={card.color}
-                  image={CARD_IMAGES[index % CARD_IMAGES.length]}
-                  href={card.href} 
-                />
-              ))}
-            </div>
-          </div>
         </div>
       </header>
+
+      {/* Feature carousel: a tactile, scroll-driven index directly beneath the hero */}
+      <section ref={scrollRef} aria-labelledby="union-features-title" className="relative overflow-hidden bg-ui-dark py-16 text-white sm:py-24">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.12] noise-overlay" aria-hidden="true" />
+        <div className="relative mx-auto mb-9 flex max-w-[1440px] flex-col gap-6 px-6 sm:mb-12 sm:flex-row sm:items-end sm:justify-between sm:px-10 lg:px-16">
+          <div>
+            <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.3em] text-nobel-gold">A union in motion · 1948—today</p>
+            <RevealHeader id="union-features-title" className="font-editorial text-4xl leading-[0.95] tracking-tight sm:text-6xl">More than a homepage.<br /><span className="italic text-nobel-gold">A whole student world.</span></RevealHeader>
+          </div>
+          <p className="max-w-xs text-sm leading-relaxed text-white/60">Move through the places, people and ideas that make UISU yours.</p>
+        </div>
+        <div className="relative">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-6 bg-gradient-to-r from-ui-dark to-transparent sm:w-10 lg:w-16" aria-hidden="true" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-6 bg-gradient-to-l from-ui-dark to-transparent sm:w-10 lg:w-16" aria-hidden="true" />
+          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-8 no-scrollbar sm:gap-4 sm:px-10 lg:px-16" aria-label="Explore union features; scroll horizontally">
+            {parallaxCards.map((card, index) => (
+              <ParallaxCard
+                key={card.title}
+                index={index}
+                progress={scrollYProgress}
+                title={card.title}
+                subtitle={card.subtitle}
+                description={card.description}
+                icon={card.icon}
+                color={card.color}
+                image={card.image}
+                href={card.href}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="mx-auto mt-1 flex max-w-[1440px] items-center justify-between px-6 text-[10px] font-bold uppercase tracking-[0.24em] text-white/45 sm:px-10 lg:px-16">
+          <span>Scroll to explore</span><span>01 — 08</span>
+        </div>
+      </section>
 
       <main>
         {/* Recently Visited */}
