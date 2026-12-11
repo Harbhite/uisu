@@ -140,8 +140,8 @@ const ParallaxCard = ({ title, subtitle, description, icon: Icon, color, href, p
     >
       {image ? (
         <>
-          <motion.img style={{ y: imageY, scale: 1.12 }} src={image} alt="" loading="lazy" decoding="async" aria-hidden="true" className="pointer-events-none absolute inset-0 h-[115%] w-full object-cover grayscale-[35%] opacity-55 transition-all duration-700 group-hover:grayscale-0 group-hover:opacity-75" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/5" />
+          <motion.img style={{ y: imageY, scale: 1.12 }} src={image} alt="" loading="lazy" decoding="async" aria-hidden="true" className="pointer-events-none absolute inset-0 h-[115%] w-full object-cover grayscale-[45%] opacity-45 transition-all duration-700 group-hover:grayscale-0 group-hover:opacity-60" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/40" />
         </>
       ) : null}
       <Link to={href} className="absolute inset-0 z-10 flex flex-col justify-between p-6 sm:p-7 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
