@@ -142,7 +142,7 @@ const ParallaxCard = ({ title, subtitle, icon: Icon, color, href, progress, inde
       transition={{
         y: { duration: 2.5 + index * 0.3, repeat: Infinity, ease: "easeInOut" },
       }}
-      className={`relative w-64 h-80 ${color} flex-shrink-0 cursor-pointer shadow-xl border border-white/10 ring-1 ring-inset ring-white/10 overflow-hidden group transition-all duration-300 snap-center rounded-none`}
+      className={`relative w-64 h-80 ${color} flex-shrink-0 cursor-pointer shadow-xl border border-white/10 ring-1 ring-inset ring-white/10 overflow-hidden group transition-all duration-300 snap-center rounded-3xl`}
     >
       {image ? (
         <>
@@ -153,7 +153,7 @@ const ParallaxCard = ({ title, subtitle, icon: Icon, color, href, progress, inde
       <Link to={href} className="absolute inset-0 p-6 flex flex-col justify-between z-10 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
         <div className="flex justify-between items-start">
           <motion.div 
-            className="p-2.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-none"
+            className="p-2.5 bg-white/10 backdrop-blur-md border border-white/10 rounded-xl"
             animate={{ scale: [1, 1.05, 1] }}
             transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: index * 0.2 }}
           >
@@ -422,13 +422,13 @@ const Index = () => {
           <div className="mx-auto mb-5 h-px w-28 bg-gradient-to-r from-transparent via-nobel-gold to-transparent" aria-hidden="true" />
           <TextRotate className="mb-8 text-sm md:text-base font-semibold uppercase tracking-[0.35em] text-nobel-gold" phrases={["Study smarter", "Know your history", "Meet your leaders", "Find what's on"]} />
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="text-xl md:text-2xl text-slate-600 max-w-2xl mx-auto mb-16 leading-relaxed">
-            Platform packed with <span className="bg-slate-100 px-2 rounded-none text-ui-blue font-medium">History</span> & <span className="bg-slate-100 px-2 rounded-none text-ui-blue font-medium">Intellectualism</span>. Preserving the Aluta spirit since 1948.
+            Platform packed with <span className="bg-slate-100 px-2 rounded-md text-ui-blue font-medium">History</span> & <span className="bg-slate-100 px-2 rounded-md text-ui-blue font-medium">Intellectualism</span>. Preserving the Aluta spirit since 1948.
           </motion.p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 -mt-8 mb-6">
-            <Link to="/resources" className="inline-flex items-center gap-2 px-8 py-4 bg-ui-blue text-white text-xs font-bold uppercase tracking-widest border border-ui-blue hover:bg-nobel-gold hover:text-ui-blue transition-colors">
+            <Link to="/resources" className="inline-flex items-center gap-2 rounded-full px-8 py-4 bg-ui-blue text-white text-xs font-bold uppercase tracking-widest border border-ui-blue hover:bg-nobel-gold hover:text-ui-blue transition-colors">
               Start studying <ArrowRight size={14} aria-hidden="true" />
             </Link>
-            <Link to="/history" className="inline-flex items-center gap-2 px-8 py-4 bg-transparent text-ui-blue text-xs font-bold uppercase tracking-widest border border-ui-blue hover:bg-white transition-colors">
+            <Link to="/history" className="inline-flex items-center gap-2 rounded-full px-8 py-4 bg-transparent text-ui-blue text-xs font-bold uppercase tracking-widest border border-ui-blue hover:bg-white transition-colors">
               Explore the history
             </Link>
           </div>
@@ -463,7 +463,7 @@ const Index = () => {
         
         {/* Introduction Section */}
         <section id="introduction" className="py-20 md:py-28 bg-nobel-cream relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-nobel-gold/10 rounded-none blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+          <div className="absolute top-0 right-0 w-96 h-96 bg-nobel-gold/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
           <div className="container mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-12 items-start relative z-10">
             <div className="md:col-span-5">
               <SectionLabel num="01" className="mb-5">About Us</SectionLabel>
@@ -495,19 +495,44 @@ const Index = () => {
                 All resources <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                { title: "AI Quiz", text: "Turn your notes into practice questions.", icon: Brain, href: "/resources/ai-quiz" },
-                { title: "Flashcards", text: "Generate decks and revise faster.", icon: BookOpen, href: "/resources/flashcards" },
-                { title: "Past Questions", text: "Search and practise with past papers.", icon: FileText, href: "/resources/past-questions" },
-                { title: "GPA Calculator", text: "Track your CGPA and cut-off marks.", icon: Calculator, href: "/resources/gpa-calculator" },
-              ].map((tool) => (
-                <Link key={tool.title} to={tool.href} className="group block p-8 border border-slate-200 bg-slate-50 hover:border-nobel-gold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
-                  <tool.icon className="text-nobel-gold mb-6" size={28} aria-hidden="true" />
-                  <h3 className="font-editorial text-2xl text-ui-blue mb-2 group-hover:text-nobel-gold transition-colors">{tool.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{tool.text}</p>
-                </Link>
-              ))}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-4 md:auto-rows-[minmax(11rem,auto)]">
+              <Link to="/resources/ai-quiz" className="group relative isolate flex min-h-[22rem] flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-ui-deep via-ui-blue to-ui-dark p-8 text-white shadow-premium transition-transform duration-300 hover:-translate-y-1 md:col-span-2 md:row-span-2 md:p-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
+                <Brain aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-12 -z-10 text-white/[0.06]" size={300} />
+                <div>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-nobel-gold">AI-powered</span>
+                  <h3 className="mt-6 font-editorial text-4xl md:text-5xl leading-tight">AI Quiz</h3>
+                  <p className="mt-3 max-w-sm text-base leading-relaxed text-slate-200">Turn your notes into practice questions and find your weak spots before the exam does.</p>
+                </div>
+                <span className="mt-10 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-nobel-gold">
+                  Try it now <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+              </Link>
+
+              <Link to="/resources/flashcards" className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200 bg-nobel-cream p-8 transition-all duration-300 hover:-translate-y-1 hover:border-nobel-gold md:col-span-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
+                <BookOpen aria-hidden="true" className="pointer-events-none absolute -right-6 -top-6 text-nobel-gold/10" size={150} />
+                <div className="relative">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-ui-blue text-white"><BookOpen size={22} aria-hidden="true" /></span>
+                  <h3 className="mt-5 font-editorial text-2xl text-ui-blue transition-colors group-hover:text-nobel-gold">Flashcards</h3>
+                  <p className="mt-2 max-w-xs text-sm leading-relaxed text-slate-600">Generate decks from your notes and revise faster.</p>
+                </div>
+                <ArrowRight className="relative mt-6 self-end text-slate-400 transition group-hover:translate-x-1 group-hover:text-nobel-gold" size={20} aria-hidden="true" />
+              </Link>
+
+              <Link to="/resources/past-questions" className="group flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-nobel-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-ui-blue"><FileText size={20} aria-hidden="true" /></span>
+                <div className="mt-6">
+                  <h3 className="font-editorial text-xl text-ui-blue transition-colors group-hover:text-nobel-gold">Past Questions</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">Search and practise with past papers.</p>
+                </div>
+              </Link>
+
+              <Link to="/resources/gpa-calculator" className="group flex flex-col justify-between rounded-3xl border border-nobel-gold/40 bg-nobel-gold/15 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-nobel-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ui-blue"><Calculator size={20} aria-hidden="true" /></span>
+                <div className="mt-6">
+                  <h3 className="font-editorial text-xl text-ui-blue">GPA Calculator</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-700">Track your CGPA and cut-off marks.</p>
+                </div>
+              </Link>
             </div>
           </div>
         </section>
@@ -529,7 +554,7 @@ const Index = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="relative overflow-hidden p-8 border-l-2 border-nobel-gold bg-white shadow-sm flex flex-col justify-between h-full group"
+                  className="relative overflow-hidden rounded-2xl p-8 border-l-2 border-nobel-gold bg-white shadow-sm flex flex-col justify-between h-full group"
                 >
                   <div>
                     <Quote aria-hidden="true" className="absolute -top-3 -right-3 text-nobel-gold/10 group-hover:text-nobel-gold/30 transition-colors duration-500" size={120} />
@@ -565,7 +590,7 @@ const Index = () => {
                 <p className="text-lg text-slate-600 leading-relaxed font-light">The history of the Union is written in the ink of intellectualism and the sweat of struggle. Trace the defining moments.</p>
               </div>
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="shrink-0">
-                <Link to="/history" className="block px-8 py-3 bg-ui-blue text-white rounded-none text-xs font-bold uppercase tracking-widest border border-ui-blue shadow-lg">
+                <Link to="/history" className="block px-8 py-3 bg-ui-blue text-white rounded-full text-xs font-bold uppercase tracking-widest border border-ui-blue shadow-lg">
                   Explore full history
                 </Link>
               </motion.div>
@@ -583,21 +608,21 @@ const Index = () => {
               <RevealHeader className="font-editorial text-5xl mb-8">The Union <span className="italic text-slate-400">Symbols</span></RevealHeader>
               <div className="space-y-12">
                 <div className="flex gap-6">
-                  <div className="w-12 h-12 flex-shrink-0 bg-white/10 flex items-center justify-center border border-white/10"><Award className="text-nobel-gold" /></div>
+                  <div className="w-12 h-12 flex-shrink-0 bg-white/10 flex items-center justify-center rounded-xl border border-white/10"><Award className="text-nobel-gold" /></div>
                   <div>
                     <h3 className="font-bold uppercase tracking-widest text-sm mb-2">The Shield</h3>
                     <p className="text-slate-400 text-sm font-light leading-relaxed">Representing the defense of student rights and the preservation of welfare since the University’s founding in 1948.</p>
                   </div>
                 </div>
                 <div className="flex gap-6">
-                  <div className="w-12 h-12 flex-shrink-0 bg-white/10 flex items-center justify-center border border-white/10"><ShieldCheck className="text-nobel-gold" /></div>
+                  <div className="w-12 h-12 flex-shrink-0 bg-white/10 flex items-center justify-center rounded-xl border border-white/10"><ShieldCheck className="text-nobel-gold" /></div>
                   <div>
                     <h3 className="font-bold uppercase tracking-widest text-sm mb-2">The Motto</h3>
                     <p className="text-slate-400 text-sm font-light leading-relaxed">"Intellectualism and Welfare" — our guiding light in every negotiation and movement.</p>
                   </div>
                 </div>
                 <div className="flex gap-6">
-                  <div className="w-12 h-12 flex-shrink-0 bg-white/10 flex items-center justify-center border border-white/10"><Star className="text-nobel-gold" /></div>
+                  <div className="w-12 h-12 flex-shrink-0 bg-white/10 flex items-center justify-center rounded-xl border border-white/10"><Star className="text-nobel-gold" /></div>
                   <div>
                     <h3 className="font-bold uppercase tracking-widest text-sm mb-2">The First & Best</h3>
                     <p className="text-slate-400 text-sm font-light leading-relaxed">A standard of excellence that permeates every faculty, hall, and student endeavor.</p>
@@ -605,7 +630,7 @@ const Index = () => {
                 </div>
               </div>
             </div>
-            <div className="bg-white/[0.04] border border-nobel-gold/40 p-12 relative overflow-hidden backdrop-blur-sm group shadow-[inset_0_0_0_6px_rgba(0,26,51,1),inset_0_0_0_7px_rgba(197,160,89,0.35)]">
+            <div className="bg-white/[0.04] border border-nobel-gold/40 rounded-3xl p-12 relative overflow-hidden backdrop-blur-sm group shadow-[inset_0_0_0_6px_rgba(0,26,51,1),inset_0_0_0_7px_rgba(197,160,89,0.35)]">
               <div className="absolute -top-12 -right-12 text-white opacity-5 rotate-12 group-hover:rotate-45 transition-transform duration-1000"><Star size={300} fill="currentColor" /></div>
               <h3 className="font-editorial text-2xl text-nobel-gold mb-8 uppercase tracking-widest border-b border-white/10 pb-4">Union Anthem</h3>
               <div className="font-editorial text-lg md:text-xl text-slate-200 italic space-y-8 leading-loose">
@@ -622,7 +647,7 @@ const Index = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
               <div className="order-2 lg:order-1 w-full"><StructureDiagram /></div>
               <div className="order-1 lg:order-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-ui-blue text-white text-xs font-bold tracking-widest uppercase rounded-none mb-6">GOVERNANCE</div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-ui-blue text-white text-xs font-bold tracking-widest uppercase rounded-full mb-6">GOVERNANCE</div>
                 <SectionLabel num="06" className="mb-4">Governance</SectionLabel>
               <RevealHeader className="font-editorial text-5xl mb-6 text-ui-blue">Power Structure</RevealHeader>
                 <p className="text-xl text-slate-500 mb-6 leading-relaxed font-light italic">Checks, balances, and constitutional integrity.</p>
@@ -705,12 +730,12 @@ const Index = () => {
              ) : eventsError ? (
                <div className="text-center py-12 text-slate-600" role="alert">
                  <p className="text-sm mb-4">We couldn't load upcoming events right now.</p>
-                 <button type="button" onClick={() => fetchUpcomingEvents()} className="px-6 py-2 border border-ui-blue text-ui-blue text-xs font-bold uppercase tracking-widest hover:bg-ui-blue hover:text-white transition-colors">Try again</button>
+                 <button type="button" onClick={() => fetchUpcomingEvents()} className="rounded-full px-6 py-2 border border-ui-blue text-ui-blue text-xs font-bold uppercase tracking-widest hover:bg-ui-blue hover:text-white transition-colors">Try again</button>
                </div>
              ) : upcomingEvents.length > 0 ? (
                <div className="divide-y divide-slate-200 border-y border-slate-200">
                   {upcomingEvents.map((event) => (
-                    <Link key={event.id} to="/events" className="group flex items-center gap-5 md:gap-8 px-2 py-6 md:py-8 transition-colors hover:bg-nobel-cream/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
+                    <Link key={event.id} to="/events" className="group flex items-center gap-5 md:gap-8 rounded-xl px-2 py-6 md:py-8 transition-colors hover:bg-nobel-cream/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold">
                       <div className="w-16 md:w-20 shrink-0 border-r border-slate-200 pr-5 md:pr-8 text-center" aria-label={event.date}>
                         <div className="font-editorial tabular-nums text-4xl md:text-5xl leading-none text-ui-blue group-hover:text-nobel-gold transition-colors">{event.day}</div>
                         <div className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">{event.month}</div>
@@ -741,10 +766,10 @@ const Index = () => {
         {/* Campus Culture Section */}
         <section className="py-20 md:py-28 bg-nobel-cream border-t border-slate-200">
           <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-12">
-            <div className="md:col-span-5 relative min-h-[420px] bg-gradient-to-b from-ui-lighter via-white to-nobel-cream rounded-none overflow-hidden shadow-premium border border-nobel-gold/30 ring-1 ring-inset ring-white/60 group">
+            <div className="md:col-span-5 relative min-h-[420px] bg-gradient-to-b from-ui-lighter via-white to-nobel-cream rounded-3xl overflow-hidden shadow-premium border border-nobel-gold/30 ring-1 ring-inset ring-white/60 group">
               <LazyOnView className="absolute inset-0" minHeight={0}><TowerScene /></LazyOnView>
               <div className="absolute inset-0 bg-ui-blue/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-              <div className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-sm p-4 rounded-none border border-slate-200 text-center">
+              <div className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-slate-200 text-center">
                 <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Iconic Architecture</span>
                 <p className="font-editorial text-lg text-ui-blue">The Tower of Ibadan</p>
               </div>
@@ -752,7 +777,7 @@ const Index = () => {
             <div className="md:col-span-7 flex flex-col justify-center">
               <RevealHeader className="font-editorial text-5xl mb-8 text-ui-blue">Campus Culture</RevealHeader>
               <p className="text-xl text-slate-600 mb-8 leading-relaxed font-light">Life as a Uite is unique. From the gyration at the SUB to the quiet study sessions at Kenneth Dike Library. The halls are nations with their own rich traditions.</p>
-              <div className="p-8 bg-white border-l-4 border-nobel-gold rounded-none shadow-sm">
+              <div className="p-8 bg-white border-l-4 border-nobel-gold rounded-2xl shadow-sm">
                 <p className="font-editorial italic text-2xl text-ui-blue mb-4 leading-relaxed">"The greatest weapon against tyranny is the sharp mind of the intellectual."</p>
                 <p className="text-xs font-bold uppercase tracking-[0.3em] text-slate-500">System Command Vanguard</p>
               </div>
@@ -774,7 +799,7 @@ const Index = () => {
             {executivesLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="bg-white rounded-lg border-2 border-slate-200 overflow-hidden">
+                  <div key={i} className="bg-white rounded-2xl border-2 border-slate-200 overflow-hidden">
                     <Skeleton className="aspect-[4/5] w-full" />
                     <div className="p-4 space-y-2">
                       <Skeleton className="h-6 w-3/4" />
@@ -786,7 +811,7 @@ const Index = () => {
             ) : executivesError ? (
               <div className="text-center py-12 text-slate-600" role="alert">
                 <p className="text-sm mb-4">We couldn't load the executives right now.</p>
-                <button type="button" onClick={() => fetchExecutives()} className="px-6 py-2 border border-ui-blue text-ui-blue text-xs font-bold uppercase tracking-widest hover:bg-ui-blue hover:text-white transition-colors">Try again</button>
+                <button type="button" onClick={() => fetchExecutives()} className="rounded-full px-6 py-2 border border-ui-blue text-ui-blue text-xs font-bold uppercase tracking-widest hover:bg-ui-blue hover:text-white transition-colors">Try again</button>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -799,7 +824,7 @@ const Index = () => {
             <div className="mt-12 text-center">
               <Link 
                 to="/current-leaders" 
-                className="inline-flex items-center gap-3 px-8 py-4 bg-ui-blue text-white font-bold uppercase tracking-widest text-xs rounded-none hover:bg-nobel-gold transition-colors group"
+                className="inline-flex items-center gap-3 px-8 py-4 bg-ui-blue text-white font-bold uppercase tracking-widest text-xs rounded-full hover:bg-nobel-gold transition-colors group"
               >
                 See All Leaders <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
               </Link>

@@ -27,7 +27,7 @@ export const LeaderCard = ({ leader }: { leader: Leader }) => {
             
             <Link 
                 to={`/leaders/${leader.id}`}
-                className="group block h-full bg-white border-2 border-slate-200 hover:border-nobel-gold hover:shadow-premium-lg transition-all duration-300 rounded-lg overflow-hidden flex flex-col"
+                className="group block h-full bg-white border-2 border-slate-200 hover:border-nobel-gold hover:shadow-premium-lg transition-all duration-300 rounded-2xl overflow-hidden flex flex-col"
             >
                 {/* Image Container */}
                 <div className="aspect-[4/5] bg-gradient-to-br from-slate-100 to-slate-200 relative overflow-hidden flex-shrink-0">
