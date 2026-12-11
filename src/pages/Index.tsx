@@ -124,23 +124,31 @@ interface ParallaxCardProps {
   color: string;
   href: string;
   progress: MotionValue<number>;
+  horizontalProgress: MotionValue<number>;
   index: number;
+  totalCards: number;
   image?: string;
 }
 
-const ParallaxCard = ({ title, subtitle, description, icon: Icon, color, href, progress, index, image }: ParallaxCardProps) => {
+const ParallaxCard = ({ title, subtitle, description, icon: Icon, color, href, progress, horizontalProgress, index, totalCards, image }: ParallaxCardProps) => {
+  const center = (index + 0.5) / totalCards;
+  const range = 0.16;
+  const scrollRange = [Math.max(0, center - range), center, Math.min(1, center + range)];
   const x = useTransform(progress, [0, 1], [index * 34, index * -34]);
   const imageY = useTransform(progress, [0, 1], [24, -24]);
+  const scale = useTransform(horizontalProgress, scrollRange, [index === 0 ? 1 : 0.94, 1, index === totalCards - 1 ? 1 : 0.94]);
+  const rotateY = useTransform(horizontalProgress, scrollRange, [index === 0 ? 0 : -3, 0, index === totalCards - 1 ? 0 : 3]);
+  const imageX = useTransform(horizontalProgress, scrollRange, [-18, 0, 18]);
   
   return (
     <motion.div 
-      style={{ x }}
+      style={{ x, scale, rotateY, transformPerspective: 1000 }}
       whileHover={{ y: -8 }}
-      className={`relative h-[390px] w-[min(78vw,360px)] sm:h-[430px] sm:w-[340px] ${color} flex-shrink-0 cursor-pointer border border-white/15 overflow-hidden group transition-colors duration-500 snap-center`}
+      className={`relative h-[390px] w-[min(78vw,360px)] sm:h-[430px] sm:w-[340px] ${color} flex-shrink-0 cursor-pointer border border-white/15 overflow-hidden group transition-colors duration-500 snap-center [transform-style:preserve-3d]`}
     >
       {image ? (
         <>
-          <motion.img style={{ y: imageY, scale: 1.12 }} src={image} alt="" loading="lazy" decoding="async" aria-hidden="true" className="pointer-events-none absolute inset-0 h-[115%] w-full object-cover grayscale-[45%] opacity-45 transition-all duration-700 group-hover:grayscale-0 group-hover:opacity-60" />
+          <motion.img style={{ x: imageX, y: imageY, scale: 1.12 }} src={image} alt="" loading="lazy" decoding="async" aria-hidden="true" className="pointer-events-none absolute inset-0 h-[115%] w-full object-cover grayscale-[45%] opacity-45 transition-all duration-700 group-hover:grayscale-0 group-hover:opacity-60" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/40" />
         </>
       ) : null}
@@ -193,10 +201,12 @@ const Index = () => {
   const [archiveCounts, setArchiveCounts] = useState<{ documents: number | null; leaders: number | null }>({ documents: null, leaders: null });
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: scrollRef,
     offset: ["start end", "end start"]
   });
+  const { scrollXProgress: carouselScrollProgress } = useScroll({ container: carouselRef });
 
   // Fetch executives from database
   const fetchExecutives = useCallback(async (signal?: AbortSignal) => {
@@ -427,12 +437,14 @@ const Index = () => {
         <div className="relative">
           <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-6 bg-gradient-to-r from-nobel-cream to-transparent sm:w-10 lg:w-16" aria-hidden="true" />
           <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-6 bg-gradient-to-l from-nobel-cream to-transparent sm:w-10 lg:w-16" aria-hidden="true" />
-          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-8 no-scrollbar sm:gap-4 sm:px-10 lg:px-16" aria-label="Explore union features; scroll horizontally">
+          <div ref={carouselRef} className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-8 no-scrollbar sm:gap-4 sm:px-10 lg:px-16" aria-label="Explore union features; scroll horizontally">
             {parallaxCards.map((card, index) => (
               <ParallaxCard
                 key={card.title}
                 index={index}
+                totalCards={parallaxCards.length}
                 progress={scrollYProgress}
+                horizontalProgress={carouselScrollProgress}
                 title={card.title}
                 subtitle={card.subtitle}
                 description={card.description}
