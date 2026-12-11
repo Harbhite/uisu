@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react"
 import { motion, useScroll, useTransform, MotionValue } from "framer-motion";
 import { Users, BookOpen, Award, Star, ArrowRight, MapPin, Quote, Megaphone, ShieldCheck, Fingerprint, Calendar, GraduationCap, Brain, FileText, Calculator } from "lucide-react";
 import { Link } from "react-router-dom";
-import { TextRotate, CountUp, SectionLabel, GhostWord, MobileBottomBar } from "@/components/home/HomeBits";
+import { TextRotate, CountUp, SectionLabel, GhostWord } from "@/components/home/HomeBits";
 import { TimelineDiagram, StructureDiagram } from "@/components/Diagrams";
 import { AnnouncementsBanner } from "@/components/AnnouncementsBanner";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
@@ -320,13 +320,13 @@ const Index = () => {
 
   const parallaxCards = [
     { title: "Study Hub", subtitle: "Learn · 01", description: "Past questions, AI quizzes and tools to make every study session count.", icon: GraduationCap, color: "bg-emerald-950", href: "/resources", image: "/screenshots/documents.png" },
-    { title: "Our Leaders", subtitle: "People · 02", description: "Meet the students shaping the union and carrying its work forward.", icon: Users, color: "bg-ui-blue", href: "/current-leaders", image: "/archive/tekena-tamuno-640.webp" },
+    { title: "Our Leaders", subtitle: "People · 02", description: "Meet the students shaping the union and carrying its work forward.", icon: Users, color: "bg-neutral-900", href: "/current-leaders", image: "/archive/tekena-tamuno-640.webp" },
     { title: "Inks Vault", subtitle: "Create · 03", description: "A living collection of ideas, expression and student creativity.", icon: BookOpen, color: "bg-zinc-900", href: "/inks-vault", image: "/screenshots/inks-vault.png" },
     { title: "Announcements", subtitle: "What's on · 04", description: "The latest union updates, events and things worth showing up for.", icon: Megaphone, color: "bg-red-950", href: "/announcements", image: "/screenshots/announcements.png" },
-    { title: "Union History", subtitle: "Our story · 05", description: "Trace the voices, movements and moments behind a legacy since 1948.", icon: Award, color: "bg-slate-800", href: "/history", image: "/archive/ibadan-gate-1600.webp" },
-    { title: "Past Leaders", subtitle: "The record · 06", description: "Explore the presidents and people who built on the work before us.", icon: Users, color: "bg-slate-700", href: "/past-leaders", image: "/screenshots/past-leaders.png" },
+    { title: "Union History", subtitle: "Our story · 05", description: "Trace the voices, movements and moments behind a legacy since 1948.", icon: Award, color: "bg-stone-900", href: "/history", image: "/archive/ibadan-gate-1600.webp" },
+    { title: "Past Leaders", subtitle: "The record · 06", description: "Explore the presidents and people who built on the work before us.", icon: Users, color: "bg-neutral-800", href: "/past-leaders", image: "/screenshots/past-leaders.png" },
     { title: "Communities", subtitle: "Find your people · 07", description: "Discover the clubs and societies that make campus feel like yours.", icon: Users, color: "bg-emerald-900", href: "/communities", image: "/screenshots/communities.png" },
-    { title: "The Republics", subtitle: "On campus · 08", description: "Navigate halls, landmarks and the places that make Ibadan home.", icon: MapPin, color: "bg-ui-dark", href: "/campus-map", image: "/screenshots/campus-map.png" },
+    { title: "The Republics", subtitle: "On campus · 08", description: "Navigate halls, landmarks and the places that make Ibadan home.", icon: MapPin, color: "bg-[#29241e]", href: "/campus-map", image: "/screenshots/campus-map.png" },
   ];
 
   // Sources: Wikiquote (Wole Soyinka, quote from The Man Died, 1972, p. 13); Wikipedia: Segun Okeowo, Ali Must Go,
@@ -415,18 +415,18 @@ const Index = () => {
       </header>
 
       {/* Feature carousel: a tactile, scroll-driven index directly beneath the hero */}
-      <section ref={scrollRef} aria-labelledby="union-features-title" className="relative overflow-hidden bg-ui-dark py-16 text-white sm:py-24">
-        <div className="pointer-events-none absolute inset-0 opacity-[0.12] noise-overlay" aria-hidden="true" />
+      <section ref={scrollRef} aria-labelledby="union-features-title" className="relative overflow-hidden bg-nobel-cream py-16 text-slate-950 sm:py-24">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.10] noise-overlay mix-blend-multiply" aria-hidden="true" />
         <div className="relative mx-auto mb-9 flex max-w-[1440px] flex-col gap-6 px-6 sm:mb-12 sm:flex-row sm:items-end sm:justify-between sm:px-10 lg:px-16">
           <div>
-            <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.3em] text-nobel-gold">A union in motion · 1948—today</p>
-            <RevealHeader id="union-features-title" className="font-editorial text-4xl leading-[0.95] tracking-tight sm:text-6xl">More than a homepage.<br /><span className="italic text-nobel-gold">A whole student world.</span></RevealHeader>
+            <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.3em] text-amber-800">A union in motion · 1948—today</p>
+            <RevealHeader id="union-features-title" className="font-editorial text-4xl leading-[0.95] tracking-tight text-slate-950 sm:text-6xl">More than a homepage.<br /><span className="italic text-nobel-gold">A whole student world.</span></RevealHeader>
           </div>
-          <p className="max-w-xs text-sm leading-relaxed text-white/60">Move through the places, people and ideas that make UISU yours.</p>
+          <p className="max-w-xs text-sm leading-relaxed text-slate-600">Move through the places, people and ideas that make UISU yours.</p>
         </div>
         <div className="relative">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-6 bg-gradient-to-r from-ui-dark to-transparent sm:w-10 lg:w-16" aria-hidden="true" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-6 bg-gradient-to-l from-ui-dark to-transparent sm:w-10 lg:w-16" aria-hidden="true" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-6 bg-gradient-to-r from-nobel-cream to-transparent sm:w-10 lg:w-16" aria-hidden="true" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-6 bg-gradient-to-l from-nobel-cream to-transparent sm:w-10 lg:w-16" aria-hidden="true" />
           <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-8 no-scrollbar sm:gap-4 sm:px-10 lg:px-16" aria-label="Explore union features; scroll horizontally">
             {parallaxCards.map((card, index) => (
               <ParallaxCard
@@ -444,7 +444,7 @@ const Index = () => {
             ))}
           </div>
         </div>
-        <div className="mx-auto mt-1 flex max-w-[1440px] items-center justify-between px-6 text-[10px] font-bold uppercase tracking-[0.24em] text-white/45 sm:px-10 lg:px-16">
+        <div className="mx-auto mt-1 flex max-w-[1440px] items-center justify-between px-6 text-[10px] font-bold uppercase tracking-[0.24em] text-slate-500 sm:px-10 lg:px-16">
           <span>Scroll to explore</span><span>01 — 08</span>
         </div>
       </section>
@@ -828,7 +828,6 @@ const Index = () => {
 
         <NewsletterSection />
         <Footer />
-      <MobileBottomBar />
       </main>
       <BackToTop />
     </div>
