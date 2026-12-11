@@ -241,6 +241,12 @@ export const Footer = () => {
           </div>
 
         </motion.div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none mt-8 -mb-10 md:-mb-24 text-center font-editorial font-bold leading-[0.8] tracking-tighter text-[30vw] md:text-[19vw] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.18)]"
+        >
+          UISU
+        </div>
       </motion.div>
     </footer>
   );

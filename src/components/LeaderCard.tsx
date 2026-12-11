@@ -27,7 +27,7 @@ export const LeaderCard = ({ leader }: { leader: Leader }) => {
             
             <Link 
                 to={`/leaders/${leader.id}`}
-                className="group block h-full bg-white border-2 border-slate-200 hover:border-nobel-gold hover:shadow-premium-lg transition-all duration-300 rounded-lg overflow-hidden flex flex-col"
+                className="group block h-full bg-white border-2 border-slate-200 hover:border-nobel-gold hover:shadow-premium-lg transition-all duration-300 rounded-2xl overflow-hidden flex flex-col"
             >
                 {/* Image Container */}
                 <div className="aspect-[4/5] bg-gradient-to-br from-slate-100 to-slate-200 relative overflow-hidden flex-shrink-0">
@@ -40,7 +40,7 @@ export const LeaderCard = ({ leader }: { leader: Leader }) => {
                         <img
                             src={leader.image}
                             alt={leader.name}
-                            className="relative z-10 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            className="relative z-10 w-full h-full object-cover grayscale-[40%] group-hover:grayscale-0 transition-[transform,filter] duration-500 group-hover:scale-110"
                             onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                             }}
@@ -90,7 +90,7 @@ export const LeaderCard = ({ leader }: { leader: Leader }) => {
                 {/* Content Section */}
                 <div className="p-6 border-t-2 border-slate-100 flex flex-col flex-grow">
                     <div className="flex items-start justify-between gap-2 mb-3">
-                        <span className="text-[10px] font-bold text-ui-blue uppercase tracking-widest bg-ui-blue/10 px-3 py-1 rounded-full">
+                        <span className="text-[11px] font-semibold text-ui-blue uppercase tracking-[0.2em] border-b border-nobel-gold/60 pb-0.5">
                             {leader.role}
                         </span>
                         <motion.div 
@@ -102,7 +102,7 @@ export const LeaderCard = ({ leader }: { leader: Leader }) => {
                         </motion.div>
                     </div>
                     
-                    <h3 className="font-serif text-xl font-semibold text-slate-900 mb-2 group-hover:text-ui-blue transition-colors leading-tight">
+                    <h3 className="font-editorial text-xl font-semibold text-slate-900 mb-2 group-hover:text-ui-blue transition-colors leading-tight">
                         {leader.name}
                     </h3>
                     

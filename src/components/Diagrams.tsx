@@ -13,14 +13,14 @@ export const TimelineDiagram: React.FC = () => {
   ];
 
   return (
-    <div className="flex flex-col items-center p-8 bg-white rounded-xl shadow-sm border border-stone-200 my-8 w-full relative overflow-hidden">
-      <h3 className="font-serif text-2xl mb-2 text-ui-blue relative z-10">Historical Timeline</h3>
+    <div className="flex flex-col items-center p-8 md:p-12 bg-nobel-cream rounded-3xl border border-nobel-gold/30 my-8 w-full relative overflow-hidden">
+      <h3 className="font-editorial text-2xl mb-2 text-ui-blue relative z-10">Historical Timeline</h3>
       <p className="text-sm text-stone-500 mb-8 text-center max-w-md relative z-10">
         Trace the pivotal moments that shaped the Union.
       </p>
       
       <div className="relative w-full max-w-2xl z-10">
-         <div className="absolute top-8 left-0 w-full h-1 bg-stone-200 rounded-full"></div>
+         <div className="absolute top-8 left-0 w-full h-px bg-gradient-to-r from-nobel-gold via-nobel-gold/50 to-nobel-gold"></div>
          
          <div className="flex justify-between relative z-10 px-2">
              {eras.map((era) => (
@@ -86,7 +86,7 @@ export const TimelineDiagram: React.FC = () => {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -10, scale: 0.98 }}
                     transition={{ duration: 0.3 }}
-                    className="bg-stone-50 p-6 rounded-lg border border-stone-100 shadow-sm"
+                    className="bg-stone-50 p-6 rounded-2xl border border-stone-100 shadow-sm"
                  >
                      <h4 className="font-serif text-xl text-ui-blue mb-2">{era.title}</h4>
                      <p className="text-stone-600 leading-relaxed">{era.desc}</p>
@@ -102,7 +102,7 @@ export const StructureDiagram: React.FC = () => {
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-col items-center p-8 bg-[#F5F4F0] rounded-xl border border-stone-200 my-8 w-full">
+    <div className="flex flex-col items-center p-8 bg-[#F5F4F0] rounded-3xl border border-stone-200 my-8 w-full">
       <h3 className="font-serif text-xl mb-4 text-ui-blue">Structure of the Union</h3>
       <p className="text-sm text-stone-600 mb-8 text-center max-w-md">
         The three arms of government ensuring checks and balances.
@@ -110,7 +110,7 @@ export const StructureDiagram: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
           <motion.div 
-            className="bg-white p-6 rounded-lg border border-stone-200 shadow-sm cursor-default relative overflow-hidden group"
+            className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm cursor-default relative overflow-hidden group"
             onMouseEnter={() => setHoveredSection('cec')}
             onMouseLeave={() => setHoveredSection(null)}
             whileHover={{ y: -5, boxShadow: "0 10px 20px rgba(0,0,0,0.05)" }}
@@ -130,7 +130,7 @@ export const StructureDiagram: React.FC = () => {
           </motion.div>
 
           <motion.div 
-            className="bg-white p-6 rounded-lg border border-stone-200 shadow-sm cursor-default relative overflow-hidden group"
+            className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm cursor-default relative overflow-hidden group"
             onMouseEnter={() => setHoveredSection('src')}
             onMouseLeave={() => setHoveredSection(null)}
             whileHover={{ y: -5, boxShadow: "0 10px 20px rgba(0,0,0,0.05)" }}
@@ -162,7 +162,7 @@ export const PopulationChart: React.FC = () => {
     ];
     
     return (
-        <div className="flex flex-col md:flex-row gap-8 items-center p-8 bg-ui-blue text-stone-100 rounded-xl my-8 border border-ui-dark shadow-lg w-full">
+        <div className="flex flex-col md:flex-row gap-8 items-center p-8 bg-ui-blue text-stone-100 rounded-3xl my-8 border border-ui-dark shadow-lg w-full">
             <div className="flex-1 min-w-[240px]">
                 <h3 className="font-serif text-xl mb-2 text-nobel-gold">The Growing Legion</h3>
                 <p className="text-stone-400 text-sm mb-4 leading-relaxed">
@@ -174,7 +174,7 @@ export const PopulationChart: React.FC = () => {
                 </div>
             </div>
             
-            <div className="relative w-full md:w-96 h-64 bg-ui-dark/50 rounded-xl border border-ui-dark/50 overflow-hidden p-6">
+            <div className="relative w-full md:w-96 h-64 bg-ui-dark/50 rounded-3xl border border-ui-dark/50 overflow-hidden p-6">
                <div className="flex items-end justify-around h-full px-4 pb-0">
                     {data.map((item, i) => (
                         <div key={item.year} className="flex flex-col items-center gap-2">
