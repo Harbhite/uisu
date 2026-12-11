@@ -46,8 +46,11 @@ export const SEO = ({
   const siteName = settings.siteName.trim() || DEFAULT_SITE_SEO_SETTINGS.siteName;
   const siteDescription = settings.siteDescription.trim() || DEFAULT_SITE_SEO_SETTINGS.siteDescription;
   const socialLinks = normalizeSocialProfiles(settings.socialLinks);
-  const fullTitle = composePageTitle(title, siteName);
-  const selectedImage = image || resolvePageMetadata(pathname).image;
+  const pageOverride = settings.pageOverrides[normalizePagePath(pathname)];
+  const pageTitle = pageOverride?.title?.trim() || title;
+  const pageDescription = pageOverride?.description?.trim() || description;
+  const fullTitle = composePageTitle(pageTitle, siteName);
+  const selectedImage = pageOverride?.image || image || resolvePageMetadata(pathname).image;
 
   const imageUrl = selectedImage
     ? (selectedImage.startsWith('http') ? selectedImage : `${SITE_URL}${selectedImage.startsWith('/') ? '' : '/'}${selectedImage}`)
@@ -57,7 +60,7 @@ export const SEO = ({
     ? (url.startsWith('http') ? url : `${SITE_URL}${url.startsWith('/') ? '' : '/'}${url}`)
     : `${SITE_URL}${pathname}`;
   const isHomePage = normalizePagePath(url || pathname) === '/';
-  const truncatedDesc = composePageDescription(description, siteDescription, isHomePage);
+  const truncatedDesc = composePageDescription(pageDescription, siteDescription, isHomePage);
 
   const organizationSchema = {
     "@context": "https://schema.org",

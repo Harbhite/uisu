@@ -64,6 +64,13 @@
       "when": 1796141604291,
       "tag": "0008_secure_form_upload_ownership",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796977824961,
+      "tag": "0009_add_site_seo_page_overrides",
+      "breakpoints": true
     }
   ]
 }

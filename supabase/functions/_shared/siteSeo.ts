@@ -10,6 +10,12 @@ export interface PageMetadata {
   image?: string;
   type?: string;
 }
+export interface PageMetadataOverride {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+export type PageMetadataOverrides = Record<string, PageMetadataOverride>;
 export const SITE_URL = "https://uisu.space";
 export const DEFAULT_SITE_DETAILS: SiteDetails = {
   siteName: "UISU SPACE",
@@ -300,8 +306,9 @@ export const routeMetadata: Record<string, PageMetadata> = {
     "image": "/og/pages-screenshot/quicklinks.png"
   },
   "/resources/quizlets": {
-    "title": "Quizlets - Community Quiz Bank",
-    "description": "Browse and take quizzes created by the community."
+    "title": "UI Quiz Bank: GST111, GST112 & More",
+    "description": "Practise University of Ibadan courses with community-made GST111, GST112, GES and other past-question quizzes. Take quizzes, compare scores, and share your results.",
+    "image": "/og/pages-screenshot/resources.png"
   },
   "/tutorials": {
     "title": "Tutorials",
@@ -350,10 +357,58 @@ export function normalizePagePath(path: string): string {
   }
 }
 
-export function resolvePageMetadata(path: string): PageMetadata {
+export function normalizePageMetadataOverrides(value: unknown): PageMetadataOverrides {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const overrides: PageMetadataOverrides = {};
+
+  for (const [rawPath, rawValue] of Object.entries(value as Record<string, unknown>)) {
+    if (!rawValue || typeof rawValue !== "object" || Array.isArray(rawValue)) continue;
+    const candidate = rawValue as Record<string, unknown>;
+    const override: PageMetadataOverride = {};
+    if (typeof candidate.title === "string" && candidate.title.trim()) override.title = candidate.title.trim();
+    if (typeof candidate.description === "string" && candidate.description.trim()) override.description = candidate.description.trim();
+    if (typeof candidate.image === "string") {
+      const image = normalizeOverrideImage(candidate.image);
+      if (image) override.image = image;
+    }
+    if (Object.keys(override).length > 0) overrides[normalizePagePath(rawPath)] = override;
+  }
+
+  return overrides;
+}
+
+export function applyPageMetadataOverride(
+  metadata: PageMetadata,
+  path: string,
+  pageOverrides: PageMetadataOverrides = {},
+): PageMetadata {
+  const override = pageOverrides[normalizePagePath(path)];
+  if (!override) return metadata;
+  const image = override.image ? normalizeOverrideImage(override.image) : undefined;
+  return {
+    ...metadata,
+    ...(override.title?.trim() ? { title: override.title.trim() } : {}),
+    ...(override.description?.trim() ? { description: override.description.trim() } : {}),
+    ...(image ? { image: image.startsWith("/") ? new URL(image, SITE_URL).href : image } : {}),
+  };
+}
+
+function normalizeOverrideImage(image: string): string | null {
+  const trimmed = image.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export function resolvePageMetadata(path: string, pageOverrides: PageMetadataOverrides = {}): PageMetadata {
   const normalized = normalizePagePath(path);
   const exact = routeMetadata[normalized];
-  if (exact) return exact;
+  if (exact) return applyPageMetadataOverride(exact, normalized, pageOverrides);
   const dynamicRoutes: [RegExp, string, string, string][] = [
     [/^\/committee\/[^/]+$/, "Committee", "Union committees and their responsibilities.", "/governance"],
     [/^\/current-leaders\/[^/]+$/, "Leader Profile", "Meet your student representatives.", "/current-leaders"],
@@ -376,9 +431,11 @@ export function resolvePageMetadata(path: string): PageMetadata {
     [/^\/gazette\/editor\/[^/]+$/, "Gazette Editor", "Write and manage Gazette articles.", "/gazette"],
   ];
   for (const [pattern, title, description, parent] of dynamicRoutes) {
-    if (pattern.test(normalized)) return { title, description, image: routeMetadata[parent]?.image };
+    if (pattern.test(normalized)) {
+      return applyPageMetadataOverride({ title, description, image: routeMetadata[parent]?.image }, normalized, pageOverrides);
+    }
   }
-  return { title: "Page Not Found", description: "The page you are looking for does not exist.", image: "/og/pages-screenshot/not-found.png" };
+  return applyPageMetadataOverride({ title: "Page Not Found", description: "The page you are looking for does not exist.", image: "/og/pages-screenshot/not-found.png" }, normalized, pageOverrides);
 }
 
 export function composePageTitle(title: string, siteName: string): string {
@@ -404,10 +461,7 @@ export function composePageDescription(description: string, siteDescription: str
   const site = (siteDescription.trim() || DEFAULT_SITE_DETAILS.siteDescription).slice(0, 320);
   const page = description.trim();
   if (home || !page || page === site) return site;
-  const available = 320 - site.length - 3;
-  if (available <= 0) return site;
-  const excerpt = page.slice(0, available).trimEnd();
-  return excerpt ? `${excerpt} — ${site}` : site;
+  return page.slice(0, 320).trimEnd();
 }
 
 export function normalizeSocialProfiles(links: SiteDetails["socialLinks"]): SiteDetails["socialLinks"] {

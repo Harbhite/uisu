@@ -15,14 +15,15 @@ test('all registered pages use the saved site name', () => {
   }
 });
 
-test('the full saved description survives on every route within the 320 character limit', () => {
+test('page descriptions stay page-specific while the homepage uses the saved site description', () => {
   const siteDescription = 'A'.repeat(320);
-  expect(composePageDescription('Page detail', siteDescription)).toBe(siteDescription);
+  expect(composePageDescription('Page detail', siteDescription)).toBe('Page detail');
+  expect(composePageDescription('Page detail', 'Site description', true)).toBe('Site description');
   for (const [path, metadata] of Object.entries(routeMetadata)) {
     const result = composePageDescription(metadata.description, 'Our student community.', path === '/');
-    expect(result.endsWith('Our student community.')).toBe(true);
+    if (path === '/') expect(result).toBe('Our student community.');
+    else expect(result).toBe(metadata.description);
     expect(result.length).toBeLessThanOrEqual(320);
-    expect(result.startsWith(' — ')).toBe(false);
   }
 });
 
@@ -36,6 +37,20 @@ test('query strings and trailing slashes preserve the page preview rather than c
   expect(normalizePagePath('/communities/?source=share')).toBe('/communities');
   expect(resolvePageMetadata('/communities/?source=share').image).toBe('/og/pages-screenshot/communities.png');
   expect(resolvePageMetadata('/gazette/issues?year=2026').title).not.toBe('UISU SPACE');
+});
+
+test('saved per-page metadata overrides title, description, and social image together', () => {
+  const metadata = resolvePageMetadata('/resources/quizlets?source=share', {
+    '/resources/quizlets': {
+      title: 'UI Student Quiz Bank',
+      description: 'Practice GST111 and other UI courses.',
+      image: '/og/pages-screenshot/resources.png',
+    },
+  });
+
+  expect(metadata.title).toBe('UI Student Quiz Bank');
+  expect(metadata.description).toBe('Practice GST111 and other UI courses.');
+  expect(metadata.image).toBe('https://uisu.space/og/pages-screenshot/resources.png');
 });
 
 test('standalone and shared routes are covered without reading private records', () => {

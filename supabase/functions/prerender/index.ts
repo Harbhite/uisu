@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { composePageTitle, composePageDescription, DEFAULT_SITE_DETAILS, getTwitterHandle, normalizePagePath, normalizeSocialProfiles, resolvePageMetadata, routeMetadata } from "../_shared/siteSeo.ts";
+import { applyPageMetadataOverride, composePageTitle, composePageDescription, DEFAULT_SITE_DETAILS, getTwitterHandle, normalizePageMetadataOverrides, normalizePagePath, normalizeSocialProfiles, resolvePageMetadata, routeMetadata, type PageMetadataOverrides } from "../_shared/siteSeo.ts";
 
 // Version for debugging deployments
 const VERSION = "v1.0.1";
@@ -12,9 +12,9 @@ const DEFAULT_DESCRIPTION = "The Digital Space of University of Ibadan Students'
 const DEFAULT_IMAGE = `${SITE_URL}/og-home.png`;
 
 type SocialProfile = { platform: string; url: string };
-type SiteSettings = { siteName: string; siteDescription: string; socialLinks: SocialProfile[] };
+type SiteSettings = { siteName: string; siteDescription: string; socialLinks: SocialProfile[]; pageOverrides: PageMetadataOverrides };
 
-const DEFAULT_SITE_SETTINGS: SiteSettings = DEFAULT_SITE_DETAILS;
+const DEFAULT_SITE_SETTINGS: SiteSettings = { ...DEFAULT_SITE_DETAILS, pageOverrides: {} };
 
 // Initialize Supabase client
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -25,7 +25,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
   try {
     const { data, error } = await supabase
       .from("site_seo_settings")
-      .select("site_name, site_description, social_links")
+      .select("site_name, site_description, social_links, page_overrides")
       .eq("id", true)
       .maybeSingle();
     if (error || !data) return DEFAULT_SITE_SETTINGS;
@@ -53,6 +53,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
         ? data.site_description.trim()
         : DEFAULT_SITE_SETTINGS.siteDescription,
       socialLinks: normalizeSocialProfiles(socialLinks),
+      pageOverrides: normalizePageMetadataOverrides(data.page_overrides),
     };
   } catch {
     return DEFAULT_SITE_SETTINGS;
@@ -64,10 +65,11 @@ function applySiteSettings(
   settings: SiteSettings,
   path: string,
 ) {
+  const overridden = applyPageMetadataOverride(metadata, path, settings.pageOverrides);
   return {
-    ...metadata,
-    title: composePageTitle(metadata.title, settings.siteName),
-    description: composePageDescription(metadata.description, settings.siteDescription, path === "/"),
+    ...overridden,
+    title: composePageTitle(overridden.title, settings.siteName),
+    description: composePageDescription(overridden.description, settings.siteDescription, path === "/"),
   };
 }
 
@@ -165,6 +167,21 @@ async function fetchHallData(slug: string) {
       .eq("slug", slug)
       .single();
     
+    if (error || !data) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchQuizletData(quizletId: string) {
+  try {
+    const { data, error } = await supabase
+      .from("quizlets")
+      .select("title, description, question_count")
+      .eq("id", quizletId)
+      .eq("is_published", true)
+      .single();
     if (error || !data) return null;
     return data;
   } catch {
@@ -274,6 +291,22 @@ async function getMetadataForPath(path: string): Promise<{ title: string; descri
       image: DEFAULT_IMAGE,
       type: "website",
     };
+  }
+
+  // Dynamic quiz links need their real course title and description in social previews.
+  const quizletMatch = path.match(/^\/resources\/quizlets\/([a-f0-9-]+)$/i);
+  if (quizletMatch) {
+    const quizlet = await fetchQuizletData(quizletMatch[1]);
+    if (quizlet) {
+      const description = quizlet.description?.trim()
+        || `Practise ${quizlet.question_count} questions in ${quizlet.title}, a University of Ibadan community quiz.`;
+      return {
+        title: quizlet.title,
+        description: description.slice(0, 320),
+        image: new URL(routeMetadata["/resources/quizlets"]?.image || "/og/pages-screenshot/resources.png", SITE_URL).href,
+        type: "website",
+      };
+    }
   }
 
   const fallback = resolvePageMetadata(path);

@@ -3,6 +3,7 @@ import {
   composePageDescription,
   composePageTitle,
   normalizePagePath,
+  type PageMetadataOverrides,
   resolvePageMetadata,
   routeMetadata,
 } from "../../supabase/functions/_shared/siteSeo";
@@ -45,9 +46,14 @@ export const SEO_TITLE_LENGTH = { min: 30, max: 60 } as const;
 export const SEO_DESCRIPTION_LENGTH = { min: 120, max: 160 } as const;
 export const SEO_ROUTE_PATHS = Object.keys(routeMetadata).sort((a, b) => a.localeCompare(b));
 
-export function buildSeoPagePreview(path: string, siteName: string, siteDescription: string): SeoPagePreview {
+export function buildSeoPagePreview(
+  path: string,
+  siteName: string,
+  siteDescription: string,
+  pageOverrides: PageMetadataOverrides = {},
+): SeoPagePreview {
   const normalizedPath = normalizePagePath(path);
-  const metadata = resolvePageMetadata(normalizedPath);
+  const metadata = resolvePageMetadata(normalizedPath, pageOverrides);
   const image = metadata.image ? absoluteImageUrl(metadata.image) : null;
   const title = composePageTitle(metadata.title, siteName);
   const description = composePageDescription(metadata.description, siteDescription, normalizedPath === "/");
@@ -63,10 +69,14 @@ export function buildSeoPagePreview(path: string, siteName: string, siteDescript
   };
 }
 
-export function auditSeoRoutes(siteName: string, siteDescription: string): SeoRouteAudit {
+export function auditSeoRoutes(
+  siteName: string,
+  siteDescription: string,
+  pageOverrides: PageMetadataOverrides = {},
+): SeoRouteAudit {
   const rows = SEO_ROUTE_PATHS.map((path) => ({
-    preview: buildSeoPagePreview(path, siteName, siteDescription),
-    issues: getSeoRouteIssues(buildSeoPagePreview(path, siteName, siteDescription)),
+    preview: buildSeoPagePreview(path, siteName, siteDescription, pageOverrides),
+    issues: getSeoRouteIssues(buildSeoPagePreview(path, siteName, siteDescription, pageOverrides)),
   }));
   const count = (code: SeoRouteIssueCode) => rows.filter((row) => row.issues.some((issue) => issue.code === code)).length;
 

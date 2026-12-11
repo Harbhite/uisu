@@ -3139,6 +3139,7 @@ export type Database = {
       site_seo_settings: {
         Row: {
           id: boolean
+          page_overrides: NonNullable<Json>
           site_description: string
           site_name: string
           social_links: NonNullable<Json>
@@ -3147,6 +3148,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           id?: boolean
+          page_overrides?: NonNullable<Json>
           site_description?: string
           site_name?: string
           social_links?: NonNullable<Json>
@@ -3154,6 +3156,7 @@ export type Database = {
         }
         Update: {
           id?: boolean
+          page_overrides?: NonNullable<Json>
           site_description?: string
           site_name?: string
           social_links?: NonNullable<Json>
