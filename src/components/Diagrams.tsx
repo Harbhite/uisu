@@ -99,55 +99,100 @@ export const TimelineDiagram: React.FC = () => {
 };
 
 export const StructureDiagram: React.FC = () => {
-  const [hoveredSection, setHoveredSection] = useState<string | null>(null);
+  const [expandedArm, setExpandedArm] = useState<string | null>(null);
+  const arms = [
+    {
+      id: 'cec',
+      number: '01',
+      title: 'The CEC',
+      branch: 'Executive Council',
+      summary: 'Turns Union decisions into action and coordinates day-to-day representation.',
+      detail: 'Led by the President, the CEC handles administration, student welfare, and implementation of Union policy.',
+      icon: <Landmark size={23} aria-hidden="true" />,
+      accent: 'text-nobel-gold',
+    },
+    {
+      id: 'src',
+      number: '02',
+      title: 'The SRC',
+      branch: 'Student Representative Council',
+      summary: 'Brings faculty and hall voices into the Union’s decisions and legislation.',
+      detail: 'Representatives deliberate on student concerns, make Union laws, and hold the executive to account.',
+      icon: <Users size={23} aria-hidden="true" />,
+      accent: 'text-ui-blue',
+    },
+    {
+      id: 'judiciary',
+      number: '03',
+      title: 'The Judiciary',
+      branch: 'Judicial Arm',
+      summary: 'Interprets the Union Constitution and helps uphold due process.',
+      detail: 'The judicial arm addresses constitutional questions and supports fair resolution of internal disputes.',
+      icon: <Scale size={23} aria-hidden="true" />,
+      accent: 'text-stone-600',
+    },
+  ];
 
   return (
-    <div className="flex flex-col items-center p-8 bg-[#F5F4F0] rounded-3xl border border-stone-200 my-8 w-full">
-      <h3 className="font-serif text-xl mb-4 text-ui-blue">Structure of the Union</h3>
-      <p className="text-sm text-stone-600 mb-8 text-center max-w-md">
-        The three arms of government ensuring checks and balances.
-      </p>
+    <div className="w-full">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {arms.map((arm, index) => {
+          const isExpanded = expandedArm === arm.id;
+          const panelId = `union-arm-detail-${arm.id}`;
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
-          <motion.div 
-            className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm cursor-default relative overflow-hidden group"
-            onMouseEnter={() => setHoveredSection('cec')}
-            onMouseLeave={() => setHoveredSection(null)}
-            whileHover={{ y: -5, boxShadow: "0 10px 20px rgba(0,0,0,0.05)" }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-             <div className="absolute top-0 left-0 w-1 h-full bg-nobel-gold"></div>
-             <motion.div 
-                className="mb-4 text-nobel-gold"
-                animate={{ rotateY: hoveredSection === 'cec' ? 360 : 0 }}
-                transition={{ duration: 0.6 }}
-             >
-                <Landmark size={32}/>
-             </motion.div>
-             <h4 className="font-bold text-stone-900 mb-2">The CEC</h4>
-             <p className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-3">Executive Council</p>
-             <p className="text-sm text-stone-600">Headed by the President. Responsible for daily administration, welfare, and implementation of policies.</p>
-          </motion.div>
+          return (
+            <motion.article
+              key={arm.id}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, delay: index * 0.08 }}
+              whileHover={{ y: -4 }}
+              className="group relative flex min-h-[330px] flex-col border border-slate-200 bg-white p-6 text-left transition-colors duration-300 hover:border-nobel-gold/60 sm:p-7"
+            >
+              <div className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-nobel-gold transition-transform duration-300 group-hover:scale-x-100 group-focus-within:scale-x-100" />
+              <div className="flex items-start justify-between">
+                <span className="font-mono text-[11px] tracking-[0.18em] text-slate-400">{arm.number} <span className="text-nobel-gold">/</span> 03</span>
+                <div className={`grid size-12 place-items-center border border-slate-200 bg-nobel-cream ${arm.accent}`}>
+                  {arm.icon}
+                </div>
+              </div>
 
-          <motion.div 
-            className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm cursor-default relative overflow-hidden group"
-            onMouseEnter={() => setHoveredSection('src')}
-            onMouseLeave={() => setHoveredSection(null)}
-            whileHover={{ y: -5, boxShadow: "0 10px 20px rgba(0,0,0,0.05)" }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-             <div className="absolute top-0 left-0 w-1 h-full bg-stone-800"></div>
-             <motion.div 
-                className="mb-4 text-stone-800"
-                animate={{ scale: hoveredSection === 'src' ? 1.2 : 1 }}
-                transition={{ type: 'spring' }}
-             >
-                <Users size={32}/>
-             </motion.div>
-             <h4 className="font-bold text-stone-900 mb-2">The SRC</h4>
-             <p className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-3">Representative Council</p>
-             <p className="text-sm text-stone-600">Composed of representatives from all faculties and halls. They make laws and check the executive.</p>
-          </motion.div>
+              <div className="mt-9">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">{arm.branch}</p>
+                <h3 className="font-editorial text-3xl text-ui-blue sm:text-4xl">{arm.title}</h3>
+                <p className="mt-4 text-sm leading-relaxed text-slate-600">{arm.summary}</p>
+              </div>
+
+              <motion.div
+                id={panelId}
+                aria-labelledby={`union-arm-toggle-${arm.id}`}
+                aria-hidden={!isExpanded}
+                initial={false}
+                animate={isExpanded ? { opacity: 1, height: 'auto' } : { opacity: 0, height: 0 }}
+                transition={{ duration: 0.22 }}
+                className="overflow-hidden"
+              >
+                <div className="mt-5 border-t border-slate-200 pt-4">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-nobel-gold">Core role</p>
+                  <p className="text-sm leading-relaxed text-slate-600">{arm.detail}</p>
+                </div>
+              </motion.div>
+
+              <button
+                type="button"
+                id={`union-arm-toggle-${arm.id}`}
+                aria-expanded={isExpanded}
+                aria-controls={panelId}
+                onClick={() => setExpandedArm(isExpanded ? null : arm.id)}
+                className="mt-auto flex w-full items-center justify-between border-t border-slate-200 pt-5 text-left text-[10px] font-bold uppercase tracking-[0.18em] text-ui-blue transition-colors hover:text-nobel-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold focus-visible:outline-offset-4"
+              >
+                <span>{isExpanded ? 'Hide role details' : 'Explore role'}</span>
+                <span className={`font-sans text-xl leading-none transition-transform ${isExpanded ? 'rotate-45' : 'group-hover:translate-x-1'}`} aria-hidden="true">+</span>
+              </button>
+            </motion.article>
+          );
+        })}
       </div>
     </div>
   );
