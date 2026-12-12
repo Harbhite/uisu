@@ -650,19 +650,20 @@ const Index = () => {
         {/* Governance Structure Section */}
         <section className="py-20 md:py-28 bg-white">
           <div className="container mx-auto px-6 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <div className="order-2 lg:order-1 w-full"><StructureDiagram /></div>
-              <div className="order-1 lg:order-2">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-ui-blue text-white text-xs font-bold tracking-widest uppercase rounded-full mb-6">GOVERNANCE</div>
+            <div className="mb-14 grid grid-cols-1 items-end gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+              <div>
                 <SectionLabel num="06" className="mb-4">Governance</SectionLabel>
-              <RevealHeader className="font-editorial text-5xl mb-6 text-ui-blue">Power Structure</RevealHeader>
-                <p className="text-xl text-slate-500 mb-6 leading-relaxed font-light italic">Checks, balances, and constitutional integrity.</p>
-                <p className="text-lg text-slate-500 leading-relaxed mb-8 font-light">The <strong>CEC</strong> executes, the <strong>SRC</strong> legislates, and the <strong>Judiciary</strong> interprets. A model republic within the ivory tower.</p>
-                <Link to="/governance" className="flex items-center gap-2 text-nobel-gold font-bold uppercase tracking-wider text-xs hover:text-ui-blue transition-colors group">
-                  Read Legal Framework <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                <RevealHeader className="font-editorial text-5xl text-ui-blue md:text-6xl">Power Structure</RevealHeader>
+              </div>
+              <div className="max-w-2xl lg:justify-self-end">
+                <p className="mb-4 text-xl leading-relaxed font-light italic text-slate-500">Checks, balances, and constitutional integrity.</p>
+                <p className="text-base leading-relaxed font-light text-slate-600 md:text-lg">The <strong>CEC</strong> executes, the <strong>SRC</strong> legislates, and the <strong>Judiciary</strong> interprets. Together, they form a model republic within the ivory tower.</p>
+                <Link to="/governance" className="group mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-nobel-gold transition-colors hover:text-ui-blue">
+                  Read Legal Framework <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>
+            <StructureDiagram />
           </div>
         </section>
 
