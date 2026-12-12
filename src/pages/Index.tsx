@@ -770,21 +770,21 @@ const Index = () => {
         </section>
 
         {/* Campus Culture Section */}
-        <section className="py-20 md:py-28 bg-nobel-cream border-t border-slate-200">
-          <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-12">
-            <div className="md:col-span-5 relative min-h-[420px] bg-gradient-to-b from-ui-lighter via-white to-nobel-cream rounded-3xl overflow-hidden shadow-premium border border-nobel-gold/30 ring-1 ring-inset ring-white/60 group">
-              <LazyOnView className="absolute inset-0" minHeight={0}><TowerScene /></LazyOnView>
-              <div className="absolute inset-0 bg-ui-blue/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
-              <div className="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-slate-200 text-center">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Iconic Architecture</span>
-                <p className="font-editorial text-lg text-ui-blue">The Tower of Ibadan</p>
+        <section className="relative overflow-hidden border-t border-slate-200 bg-nobel-cream">
+          <div className="grid grid-cols-1 md:grid-cols-2">
+            <div className="group relative min-h-[58svh] overflow-hidden bg-[#e8e6df] md:min-h-[760px]">
+              <LazyOnView className="absolute inset-0 h-full w-full" minHeight={0}><TowerScene /></LazyOnView>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/45 via-transparent to-transparent opacity-80" />
+              <div className="pointer-events-none absolute bottom-0 left-0 p-7 text-white sm:p-10">
+                <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.28em] text-nobel-gold">Iconic architecture · drag to rotate</span>
+                <p className="font-editorial text-2xl sm:text-3xl">The Tower of Ibadan</p>
               </div>
             </div>
-            <div className="md:col-span-7 flex flex-col justify-center">
-              <RevealHeader className="font-editorial text-5xl mb-8 text-ui-blue">Campus Culture</RevealHeader>
-              <p className="text-xl text-slate-600 mb-8 leading-relaxed font-light">Life as a Uite is unique. From the gyration at the SUB to the quiet study sessions at Kenneth Dike Library. The halls are nations with their own rich traditions.</p>
-              <div className="p-8 bg-white border-l-4 border-nobel-gold rounded-2xl shadow-sm">
-                <p className="font-editorial italic text-2xl text-ui-blue mb-4 leading-relaxed">"The greatest weapon against tyranny is the sharp mind of the intellectual."</p>
+            <div className="flex min-h-[560px] flex-col justify-center px-6 py-16 sm:px-10 md:min-h-[760px] md:px-12 lg:px-20">
+              <RevealHeader className="mb-8 font-editorial text-5xl text-ui-blue sm:text-6xl">Campus Culture</RevealHeader>
+              <p className="mb-8 max-w-xl text-xl leading-relaxed text-slate-600 font-light">Life as a Uite is unique. From the gyration at the SUB to the quiet study sessions at Kenneth Dike Library. The halls are nations with their own rich traditions.</p>
+              <div className="max-w-xl border-l-4 border-nobel-gold bg-white/75 p-7 sm:p-8">
+                <p className="mb-4 font-editorial text-2xl italic leading-relaxed text-ui-blue">"The greatest weapon against tyranny is the sharp mind of the intellectual."</p>
                 <p className="text-xs font-bold uppercase tracking-[0.3em] text-slate-500">System Command Vanguard</p>
               </div>
             </div>
