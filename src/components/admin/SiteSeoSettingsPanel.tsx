@@ -76,6 +76,7 @@ export const SiteSeoSettingsPanel = () => {
         siteName: trimmedName,
         siteDescription: trimmedDescription,
         socialLinks: normalizedLinks,
+        pageOverrides: settings.pageOverrides,
       });
       toast({ title: "Search details saved", description: "Page titles, descriptions, and social preview links now use these settings." });
     } catch (error) {

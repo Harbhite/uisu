@@ -70,6 +70,8 @@ function applySiteSettings(
     ...overridden,
     title: composePageTitle(overridden.title, settings.siteName),
     description: composePageDescription(overridden.description, settings.siteDescription, path === "/"),
+    image: overridden.image || metadata.image || DEFAULT_IMAGE,
+    type: overridden.type || metadata.type || "website",
   };
 }
 
