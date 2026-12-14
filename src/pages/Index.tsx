@@ -544,38 +544,55 @@ const Index = () => {
         </section>
 
         {/* Giants of Aluta Section */}
-        <section className="relative py-20 md:py-28 bg-nobel-cream border-y border-slate-100 overflow-hidden">
+        <section className="relative overflow-hidden border-y border-[#e7dfd1] bg-nobel-cream py-20 md:py-28">
           <GhostWord className="top-4 -left-2">LEGACY</GhostWord>
-          <div className="relative z-10 container mx-auto px-6">
-            <div className="text-center mb-16">
-              <SectionLabel num="03" className="mb-5 justify-center">Alumni Legacy</SectionLabel>
-              <RevealHeader className="font-editorial text-5xl text-ui-blue">Giants of <span className="italic text-slate-500">Aluta</span></RevealHeader>
+          <div className="container relative z-10 mx-auto px-6">
+            <div className="mx-auto mb-12 max-w-6xl md:mb-16">
+              <SectionLabel num="03" className="mb-5">Alumni Legacy</SectionLabel>
+              <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+                <RevealHeader className="font-editorial text-5xl leading-[0.98] text-ui-blue md:text-6xl">Giants of <span className="italic text-slate-500">Aluta</span></RevealHeader>
+                <p className="max-w-sm text-sm leading-relaxed text-slate-600">The voices, movements and courage that carried the student struggle forward.</p>
+              </div>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 max-w-6xl mx-auto">
-              {giants.map((giant, i) => (
-                <motion.div 
-                  key={i}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="relative overflow-hidden rounded-2xl p-8 border-l-2 border-nobel-gold bg-white shadow-sm flex flex-col justify-between h-full group"
-                >
-                  <div>
-                    <Quote aria-hidden="true" className="absolute -top-3 -right-3 text-nobel-gold/10 group-hover:text-nobel-gold/30 transition-colors duration-500" size={120} />
-                    <span className="mb-6 block h-px w-8 bg-nobel-gold" aria-hidden="true" />
-                    <p className="relative z-10 text-lg font-editorial italic text-ui-blue leading-relaxed mb-8">{giant.isQuote ? `\u201c${giant.text}\u201d` : giant.text}</p>
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-sm uppercase tracking-widest text-ui-blue">{giant.name}</h3>
-                    <p className="text-xs text-slate-500 uppercase tracking-tighter mt-1">{giant.role}</p>
-                    {giant.source ? <p className="text-xs text-slate-500 italic mt-1">{giant.source}</p> : null}
-                  </div>
-                </motion.div>
-              ))}
+
+            <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5">
+              {giants.map((giant, i) => {
+                const featured = i === 0;
+                const chapter = ["The voice", "The movement", "The sacrifice"][i];
+                const marker = ["01", "1978", "1967"][i];
+                return (
+                  <motion.article
+                    key={giant.name}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ delay: i * 0.1, duration: 0.55 }}
+                    className={`group relative isolate flex min-h-[18rem] flex-col justify-between overflow-hidden border p-7 transition-colors duration-500 sm:p-8 focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-nobel-gold ${featured ? "min-h-[27rem] border-ui-blue bg-ui-blue text-white sm:col-span-2 lg:col-span-7 lg:row-span-2 lg:p-10" : "border-[#ded4c2] bg-[#f7f3eb] text-ui-blue hover:border-nobel-gold/70 hover:bg-white lg:col-span-5"}`}
+                  >
+                    <div aria-hidden="true" className={`pointer-events-none absolute -right-5 -top-12 select-none font-editorial text-[11rem] leading-none transition-transform duration-700 group-hover:-translate-y-2 group-hover:translate-x-1 ${featured ? "text-white/[0.055]" : "text-ui-blue/[0.045]"}`}>{marker}</div>
+                    {featured ? <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -right-24 h-80 w-80 rounded-full border border-white/10 transition-transform duration-700 group-hover:scale-110"><div className="absolute inset-7 rounded-full border border-white/10" /></div> : null}
+
+                    <div className="relative z-10 flex items-center justify-between border-b border-current/15 pb-4">
+                      <span className={`text-[10px] font-bold uppercase tracking-[0.24em] ${featured ? "text-nobel-gold" : "text-amber-800"}`}>{chapter}</span>
+                      {featured ? <Quote aria-hidden="true" className="text-nobel-gold/70" size={21} /> : <span aria-hidden="true" className="h-px w-8 bg-nobel-gold transition-all duration-500 group-hover:w-14" />}
+                    </div>
+
+                    <div className="relative z-10 py-8">
+                      <p className={`max-w-2xl font-editorial leading-[1.18] ${featured ? "text-[clamp(1.75rem,3.5vw,3.25rem)] italic text-white" : "text-lg leading-relaxed text-slate-700"}`}>
+                        {giant.isQuote ? `\u201c${giant.text}\u201d` : giant.text}
+                      </p>
+                    </div>
+
+                    <div className={`relative z-10 border-t border-current/15 pt-5 ${featured ? "border-white/20" : ""}`}>
+                      <h3 className={`font-bold uppercase tracking-[0.14em] ${featured ? "text-sm text-white" : "text-xs text-ui-blue"}`}>{giant.name}</h3>
+                      <p className={`mt-1 text-[10px] uppercase tracking-[0.12em] ${featured ? "text-white/65" : "text-slate-500"}`}>{giant.role}</p>
+                      {giant.source ? <p className={`mt-1 text-xs italic ${featured ? "text-nobel-gold" : "text-slate-500"}`}>{giant.source}</p> : null}
+                    </div>
+                  </motion.article>
+                );
+              })}
             </div>
-            <p className="max-w-6xl mx-auto mt-10 text-xs text-slate-500 text-center">
+            <p className="mx-auto mt-8 max-w-6xl text-center text-xs text-slate-500">
               Sources:{" "}
               <a className="underline" href="https://en.wikiquote.org/wiki/Wole_Soyinka" target="_blank" rel="noopener noreferrer">Wikiquote: Wole Soyinka</a>,{" "}
               <a className="underline" href="https://en.wikipedia.org/wiki/Segun_Okeowo" target="_blank" rel="noopener noreferrer">Wikipedia: Segun Okeowo</a>,{" "}
