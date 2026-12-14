@@ -3,96 +3,102 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, Users, Scale, Landmark, BookOpen } from 'lucide-react';
 
 export const TimelineDiagram: React.FC = () => {
-  const [activeEra, setActiveEra] = useState<string>('1948');
-  
+  const [activeIndex, setActiveIndex] = useState(0);
+
   const eras = [
-    { id: '1948', title: 'The Foundation', desc: 'The University College Ibadan is established. The Students Union is formed shortly after as the first in Nigeria, setting the precedent for student activism.', icon: <Landmark size={20}/> },
-    { id: '1971', title: 'Kunle Adepeju', desc: 'A dark day. Kunle Adepeju becomes the first student martyr in Nigeria during a protest against cafeteria management and poor welfare conditions.', icon: <Users size={20}/> },
-    { id: '1978', title: 'Ali Must Go', desc: 'UI students play a central role in the nationwide "Ali Must Go" protests against education commercialization, solidifying the Aluta spirit.', icon: <Scale size={20}/> },
-    { id: '2024', title: 'Digital Era', desc: 'The Union evolves, embracing technology for elections (e-voting) and digital archives while maintaining its fierce advocacy for welfare.', icon: <Calendar size={20}/> },
+    { id: '1948', title: 'The Foundation', chapter: 'The beginning', desc: 'The University College Ibadan is established. The Students Union is formed shortly after as the first in Nigeria, setting the precedent for student activism.', icon: Landmark },
+    { id: '1971', title: 'Kunle Adepeju', chapter: 'A student martyr', desc: 'Kunle Adepeju becomes the first student martyr in Nigeria during a protest against cafeteria management and poor welfare conditions.', icon: Users },
+    { id: '1978', title: 'Ali Must Go', chapter: 'A national movement', desc: 'UI students play a central role in the nationwide “Ali Must Go” protests against education commercialization, solidifying the Aluta spirit.', icon: Scale },
+    { id: '2024', title: 'Digital Era', chapter: 'The next chapter', desc: 'The Union evolves, embracing technology for elections (e-voting) and digital archives while maintaining its fierce advocacy for welfare.', icon: Calendar },
   ];
+  const activeEra = eras[activeIndex];
+  const ActiveIcon = activeEra.icon;
+  const progressWidth = `${(activeIndex / (eras.length - 1)) * 75}%`;
 
   return (
-    <div className="flex flex-col items-center p-8 md:p-12 bg-nobel-cream rounded-3xl border border-nobel-gold/30 my-8 w-full relative overflow-hidden">
-      <h3 className="font-editorial text-2xl mb-2 text-ui-blue relative z-10">Historical Timeline</h3>
-      <p className="text-sm text-stone-500 mb-8 text-center max-w-md relative z-10">
-        Trace the pivotal moments that shaped the Union.
-      </p>
-      
-      <div className="relative w-full max-w-2xl z-10">
-         <div className="absolute top-8 left-0 w-full h-px bg-gradient-to-r from-nobel-gold via-nobel-gold/50 to-nobel-gold"></div>
-         
-         <div className="flex justify-between relative z-10 px-2">
-             {eras.map((era) => (
-                 <motion.button
-                    key={era.id}
-                    onClick={() => setActiveEra(era.id)}
-                    whileHover={{ scale: 1.1, y: -2 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex flex-col items-center gap-3 relative group outline-none"
-                 >
-                     {activeEra === era.id && (
-                        <>
-                            <motion.div
-                                layoutId="glow"
-                                className="absolute top-0 w-16 h-16 rounded-full bg-nobel-gold/20 blur-md -z-10"
-                                transition={{ duration: 0.3 }}
-                            />
-                            <motion.div
-                                className="absolute top-0 w-16 h-16 rounded-full border-2 border-nobel-gold/50 -z-10"
-                                animate={{ scale: [1, 1.5], opacity: [0.5, 0] }}
-                                transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
-                            />
-                        </>
-                     )}
-
-                     <motion.div 
-                        className={`w-16 h-16 rounded-full flex items-center justify-center border-4 transition-colors duration-300 bg-white z-10 ${
-                            activeEra === era.id 
-                            ? 'border-nobel-gold text-ui-blue shadow-lg' 
-                            : 'border-stone-200 text-stone-400 group-hover:border-ui-blue group-hover:text-ui-blue'
-                        }`}
-                        animate={{ 
-                            borderColor: activeEra === era.id ? '#C5A059' : '#E7E5E4',
-                            backgroundColor: activeEra === era.id ? '#FFFFFF' : '#FFFFFF',
-                            scale: activeEra === era.id ? 1.1 : 1
-                        }}
-                     >
-                        {era.icon}
-                     </motion.div>
-                     
-                     <div className="flex flex-col items-center">
-                        <span className={`text-sm font-bold font-serif transition-colors duration-300 ${activeEra === era.id ? 'text-ui-blue' : 'text-stone-400 group-hover:text-stone-600'}`}>
-                            {era.id}
-                        </span>
-                        {activeEra === era.id && (
-                            <motion.div 
-                                layoutId="dot" 
-                                className="w-1.5 h-1.5 bg-nobel-gold rounded-full mt-1"
-                            />
-                        )}
-                     </div>
-                 </motion.button>
-             ))}
-         </div>
+    <div className="my-8 w-full overflow-hidden border border-[#e2d9c9] bg-[#faf8f3]">
+      <div className="flex flex-col gap-2 border-b border-[#e2d9c9] px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-8">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-800">Interactive archive</p>
+          <h3 className="mt-1 font-editorial text-2xl text-ui-blue">Choose a moment in time</h3>
+        </div>
+        <p className="text-xs uppercase tracking-[0.16em] text-slate-500">Four moments · 1948—today</p>
       </div>
 
-      <div className="mt-8 w-full max-w-lg min-h-[140px] text-center perspective-1000 z-10">
-         <AnimatePresence mode="wait">
-             {eras.map((era) => activeEra === era.id && (
-                 <motion.div
-                    key={era.id}
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                    transition={{ duration: 0.3 }}
-                    className="bg-stone-50 p-6 rounded-2xl border border-stone-100 shadow-sm"
-                 >
-                     <h4 className="font-serif text-xl text-ui-blue mb-2">{era.title}</h4>
-                     <p className="text-stone-600 leading-relaxed">{era.desc}</p>
-                 </motion.div>
-             ))}
-         </AnimatePresence>
+      <div className="px-5 pb-6 pt-7 sm:px-8 sm:pb-8">
+        <div className="relative">
+          <div aria-hidden="true" className="absolute left-[12.5%] right-[12.5%] top-[7px] h-px bg-[#d9cfbf]" />
+          <div aria-hidden="true" className="absolute left-[12.5%] top-[7px] h-px bg-nobel-gold transition-[width] duration-500 motion-reduce:transition-none" style={{ width: progressWidth }} />
+          <div role="group" aria-label="Select a historical milestone" className="relative grid grid-cols-4 gap-1 sm:gap-3">
+            {eras.map((era, index) => {
+              const isActive = activeIndex === index;
+              return (
+                <button
+                  key={era.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-controls="historical-milestone-detail"
+                  onClick={() => setActiveIndex(index)}
+                  className="group flex min-w-0 flex-col items-center text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nobel-gold"
+                >
+                  <span className={`relative z-10 mb-3 size-4 rounded-full border-[3px] bg-[#faf8f3] transition-colors duration-300 motion-reduce:transition-none ${isActive ? "border-nobel-gold bg-nobel-gold" : "border-[#cfc4b2] group-hover:border-ui-blue"}`} />
+                  <span className={`font-editorial text-sm transition-colors sm:text-lg ${isActive ? "text-ui-blue" : "text-slate-500 group-hover:text-ui-blue"}`}>{era.id}</span>
+                  <span className={`mt-1 max-w-full text-[10px] leading-tight transition-colors sm:text-xs ${isActive ? "font-semibold text-ui-blue" : "text-slate-500 group-hover:text-slate-700"}`}>{era.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-7 grid overflow-hidden border border-[#e2d9c9] bg-white md:grid-cols-[minmax(10rem,0.34fr)_minmax(0,1fr)]">
+          <aside className="flex items-center justify-between gap-4 bg-ui-blue px-5 py-5 text-white sm:px-8 md:flex-col md:items-start md:justify-center">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-nobel-gold">Selected chapter</p>
+              <p className="mt-1 font-editorial text-5xl leading-none sm:text-6xl md:mt-4 md:text-7xl">{activeEra.id}</p>
+            </div>
+            <div className="grid size-12 shrink-0 place-items-center border border-white/20 bg-white/5 text-nobel-gold sm:size-14">
+              <ActiveIcon size={22} aria-hidden="true" />
+            </div>
+          </aside>
+
+          <div className="min-w-0 px-5 py-6 sm:px-8 sm:py-8">
+            <div id="historical-milestone-detail" aria-live="polite" aria-atomic="true" className="min-h-[9.5rem]">
+              <AnimatePresence mode="wait">
+                <motion.article
+                  key={activeEra.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24 }}
+                >
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">{activeEra.chapter} <span className="px-1 text-nobel-gold">/</span> 0{activeIndex + 1}</p>
+                  <h4 className="mt-2 font-editorial text-2xl leading-tight text-ui-blue sm:text-3xl">{activeEra.title}</h4>
+                  <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">{activeEra.desc}</p>
+                </motion.article>
+              </AnimatePresence>
+            </div>
+
+            <div className="mt-6 flex items-center justify-between border-t border-[#e7dfd2] pt-4">
+              <button
+                type="button"
+                onClick={() => setActiveIndex((index) => Math.max(0, index - 1))}
+                disabled={activeIndex === 0}
+                className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-ui-blue transition-colors hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:text-slate-300"
+              >
+                <span aria-hidden="true" className="text-base">←</span> Previous moment
+              </button>
+              <span className="font-mono text-[10px] tracking-[0.16em] text-slate-400">{String(activeIndex + 1).padStart(2, '0')} / {String(eras.length).padStart(2, '0')}</span>
+              <button
+                type="button"
+                onClick={() => setActiveIndex((index) => Math.min(eras.length - 1, index + 1))}
+                disabled={activeIndex === eras.length - 1}
+                className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-ui-blue transition-colors hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:text-slate-300"
+              >
+                Next moment <span aria-hidden="true" className="text-base">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
