@@ -16,7 +16,7 @@ export const TimelineDiagram: React.FC = () => {
   const progressWidth = `${(activeIndex / (eras.length - 1)) * 75}%`;
 
   return (
-    <div className="my-8 w-full overflow-hidden border border-[#e2d9c9] bg-[#faf8f3]">
+    <div className="my-8 w-full overflow-hidden rounded-2xl border border-[#e2d9c9] bg-[#faf8f3]">
       <div className="flex flex-col gap-2 border-b border-[#e2d9c9] px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-8">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-800">Interactive archive</p>
@@ -39,7 +39,7 @@ export const TimelineDiagram: React.FC = () => {
                   aria-pressed={isActive}
                   aria-controls="historical-milestone-detail"
                   onClick={() => setActiveIndex(index)}
-                  className="group flex min-w-0 flex-col items-center text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nobel-gold"
+                  className={`group flex min-w-0 flex-col items-center rounded-xl border px-1 pb-2 pt-1 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nobel-gold ${isActive ? "border-[#e2d9c9] bg-white/70" : "border-transparent hover:border-[#e2d9c9] hover:bg-white/50"}`}
                 >
                   <span className={`relative z-10 mb-3 size-4 rounded-full border-[3px] bg-[#faf8f3] transition-colors duration-300 motion-reduce:transition-none ${isActive ? "border-nobel-gold bg-nobel-gold" : "border-[#cfc4b2] group-hover:border-ui-blue"}`} />
                   <span className={`font-editorial text-sm transition-colors sm:text-lg ${isActive ? "text-ui-blue" : "text-slate-500 group-hover:text-ui-blue"}`}>{era.id}</span>
@@ -50,7 +50,7 @@ export const TimelineDiagram: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-7 grid overflow-hidden border border-[#e2d9c9] bg-white md:grid-cols-[minmax(10rem,0.34fr)_minmax(0,1fr)]">
+        <div className="mt-7 grid overflow-hidden rounded-2xl border border-[#e2d9c9] bg-white md:grid-cols-[minmax(10rem,0.34fr)_minmax(0,1fr)]">
           <aside className="flex items-center justify-between gap-4 bg-ui-blue px-5 py-5 text-white sm:px-8 md:flex-col md:items-start md:justify-center">
             <div>
               <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-nobel-gold">Selected chapter</p>
