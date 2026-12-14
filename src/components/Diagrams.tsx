@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Calendar, Users, Scale, Landmark, BookOpen } from 'lucide-react';
 
 export const TimelineDiagram: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const eras = [
     { id: '1948', title: 'The Foundation', chapter: 'The beginning', desc: 'The University College Ibadan is established. The Students Union is formed shortly after as the first in Nigeria, setting the precedent for student activism.', icon: Landmark },
@@ -13,92 +14,102 @@ export const TimelineDiagram: React.FC = () => {
   ];
   const activeEra = eras[activeIndex];
   const ActiveIcon = activeEra.icon;
-  const progressWidth = `${(activeIndex / (eras.length - 1)) * 75}%`;
 
   return (
-    <div className="my-8 w-full overflow-hidden rounded-2xl border border-[#e2d9c9] bg-[#faf8f3]">
-      <div className="flex flex-col gap-2 border-b border-[#e2d9c9] px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-8">
+    <div className="my-8 w-full overflow-hidden rounded-2xl border border-[#e2d9c9] bg-[#f7f4ec] shadow-[0_24px_70px_rgba(0,31,61,0.08)]">
+      <div className="flex flex-col gap-3 border-b border-[#e2d9c9] px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-6">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-800">Interactive archive</p>
-          <h3 className="mt-1 font-editorial text-2xl text-ui-blue">Choose a moment in time</h3>
+          <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-amber-800">Union chronicle <span className="px-1 text-nobel-gold">/</span> 1948—today</p>
+          <h3 className="mt-2 font-editorial text-2xl text-ui-blue sm:text-3xl">A living record of Aluta</h3>
         </div>
-        <p className="text-xs uppercase tracking-[0.16em] text-slate-500">Four moments · 1948—today</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">Four chapters <span className="px-1 text-nobel-gold">·</span> Select to explore</p>
       </div>
 
-      <div className="px-5 pb-6 pt-7 sm:px-8 sm:pb-8">
-        <div className="relative">
-          <div aria-hidden="true" className="absolute left-[12.5%] right-[12.5%] top-[7px] h-px bg-[#d9cfbf]" />
-          <div aria-hidden="true" className="absolute left-[12.5%] top-[7px] h-px bg-nobel-gold transition-[width] duration-500 motion-reduce:transition-none" style={{ width: progressWidth }} />
-          <div role="group" aria-label="Select a historical milestone" className="relative grid grid-cols-4 gap-1 sm:gap-3">
+      <div className="grid md:grid-cols-[17rem_minmax(0,1fr)]">
+        <aside className="bg-ui-blue px-4 py-5 text-white sm:px-5 sm:py-6 md:px-5 md:py-7">
+          <div className="mb-4 hidden items-center justify-between px-3 md:flex">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/50">Chapter index</p>
+            <span className="font-mono text-[9px] tracking-[0.15em] text-nobel-gold">01—04</span>
+          </div>
+          <div role="group" aria-label="Select a historical milestone" className="relative grid grid-cols-4 gap-1 md:grid-cols-1 md:gap-1">
+            <div aria-hidden="true" className="absolute bottom-5 left-[1.22rem] top-5 hidden w-px bg-white/15 md:block" />
             {eras.map((era, index) => {
               const isActive = activeIndex === index;
               return (
                 <button
                   key={era.id}
                   type="button"
-                  aria-pressed={isActive}
+                  aria-current={isActive ? 'step' : undefined}
                   aria-controls="historical-milestone-detail"
+                  aria-label={`${era.id}: ${era.title}`}
                   onClick={() => setActiveIndex(index)}
-                  className={`group flex min-w-0 flex-col items-center rounded-xl border px-1 pb-2 pt-1 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-nobel-gold ${isActive ? "border-[#e2d9c9] bg-white/70" : "border-transparent hover:border-[#e2d9c9] hover:bg-white/50"}`}
+                  className={`group relative flex min-w-0 flex-col items-center gap-1 rounded-lg px-1 py-2 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nobel-gold md:flex-row md:gap-4 md:px-3 md:py-4 md:text-left ${isActive ? 'bg-white/[0.09] text-white' : 'text-white/60 hover:bg-white/[0.05] hover:text-white'}`}
                 >
-                  <span className={`relative z-10 mb-3 size-4 rounded-full border-[3px] bg-[#faf8f3] transition-colors duration-300 motion-reduce:transition-none ${isActive ? "border-nobel-gold bg-nobel-gold" : "border-[#cfc4b2] group-hover:border-ui-blue"}`} />
-                  <span className={`font-editorial text-sm transition-colors sm:text-lg ${isActive ? "text-ui-blue" : "text-slate-500 group-hover:text-ui-blue"}`}>{era.id}</span>
-                  <span className={`mt-1 max-w-full text-[10px] leading-tight transition-colors sm:text-xs ${isActive ? "font-semibold text-ui-blue" : "text-slate-500 group-hover:text-slate-700"}`}>{era.title}</span>
+                  <span className={`relative z-10 grid size-6 shrink-0 place-items-center rounded-full border bg-ui-blue transition-colors md:size-7 ${isActive ? 'border-nobel-gold text-nobel-gold' : 'border-white/25 text-white/35 group-hover:border-white/60 group-hover:text-white/80'}`}>
+                    <span className="font-mono text-[8px]">0{index + 1}</span>
+                  </span>
+                  <span className="min-w-0 md:flex md:flex-col">
+                    <span className={`font-editorial text-sm leading-none sm:text-base md:text-xl ${isActive ? 'text-nobel-gold' : ''}`}>{era.id}</span>
+                    <span className="mt-1 block text-[8px] leading-tight sm:text-[10px] md:mt-1.5 md:text-xs">{era.title}</span>
+                  </span>
                 </button>
               );
             })}
           </div>
-        </div>
+        </aside>
 
-        <div className="mt-7 grid overflow-hidden rounded-2xl border border-[#e2d9c9] bg-white md:grid-cols-[minmax(10rem,0.34fr)_minmax(0,1fr)]">
-          <aside className="flex items-center justify-between gap-4 bg-ui-blue px-5 py-5 text-white sm:px-8 md:flex-col md:items-start md:justify-center">
+        <section className="relative isolate flex min-h-[25rem] min-w-0 flex-col justify-between overflow-hidden bg-[#fffdfa] px-5 py-7 sm:px-8 sm:py-9 md:min-h-[28rem] md:px-10 md:py-10">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-2 top-0 -z-10 select-none font-editorial text-[9rem] leading-none tracking-[-0.08em] text-ui-blue/[0.035] sm:-right-4 sm:text-[12rem] md:-right-6 md:-top-5 md:text-[16rem]">{activeEra.id}</span>
+          <div className="relative z-10 flex items-start justify-between gap-4">
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-nobel-gold">Selected chapter</p>
-              <p className="mt-1 font-editorial text-5xl leading-none sm:text-6xl md:mt-4 md:text-7xl">{activeEra.id}</p>
+              <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-amber-800">Selected chapter <span className="px-1 text-nobel-gold">/</span> 0{activeIndex + 1}</p>
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">{activeEra.chapter}</p>
             </div>
-            <div className="grid size-12 shrink-0 place-items-center border border-white/20 bg-white/5 text-nobel-gold sm:size-14">
-              <ActiveIcon size={22} aria-hidden="true" />
+            <div className="grid size-11 shrink-0 place-items-center rounded-full border border-[#e5dccd] bg-[#f7f4ec] text-nobel-gold sm:size-13">
+              <ActiveIcon size={20} strokeWidth={1.5} aria-hidden="true" />
             </div>
-          </aside>
+          </div>
 
-          <div className="min-w-0 px-5 py-6 sm:px-8 sm:py-8">
-            <div id="historical-milestone-detail" aria-live="polite" aria-atomic="true" className="min-h-[9.5rem]">
-              <AnimatePresence mode="wait">
-                <motion.article
-                  key={activeEra.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.24 }}
-                >
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">{activeEra.chapter} <span className="px-1 text-nobel-gold">/</span> 0{activeIndex + 1}</p>
-                  <h4 className="mt-2 font-editorial text-2xl leading-tight text-ui-blue sm:text-3xl">{activeEra.title}</h4>
-                  <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-base">{activeEra.desc}</p>
-                </motion.article>
-              </AnimatePresence>
-            </div>
+          <div id="historical-milestone-detail" aria-live="polite" aria-atomic="true" className="relative z-10 my-8 min-h-[9.5rem]">
+            <AnimatePresence mode="wait">
+              <motion.article
+                key={activeEra.id}
+                initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: 'easeOut' }}
+              >
+                <h4 className="font-editorial text-3xl leading-[1.04] tracking-tight text-ui-blue sm:text-4xl md:text-5xl">{activeEra.title}</h4>
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base md:mt-5">{activeEra.desc}</p>
+              </motion.article>
+            </AnimatePresence>
+          </div>
 
-            <div className="mt-6 flex items-center justify-between border-t border-[#e7dfd2] pt-4">
+          <div className="relative z-10">
+            <div aria-hidden="true" className="mb-5 flex gap-1.5">
+              {eras.map((era, index) => <span key={era.id} className={`h-1 flex-1 rounded-full transition-colors duration-300 motion-reduce:transition-none ${index <= activeIndex ? 'bg-nobel-gold' : 'bg-[#e8e1d6]'}`} />)}
+            </div>
+            <div className="flex items-center justify-between gap-2 border-t border-[#e7dfd2] pt-4">
               <button
                 type="button"
                 onClick={() => setActiveIndex((index) => Math.max(0, index - 1))}
                 disabled={activeIndex === 0}
-                className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-ui-blue transition-colors hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:text-slate-300"
+                className="inline-flex min-h-10 items-center gap-2 text-[9px] font-bold uppercase tracking-[0.14em] text-ui-blue transition-colors hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:text-slate-300 sm:text-[10px]"
               >
-                <span aria-hidden="true" className="text-base">←</span> Previous moment
+                <span aria-hidden="true" className="text-base">←</span><span className="hidden sm:inline">Previous chapter</span><span className="sm:hidden">Previous</span>
               </button>
-              <span className="font-mono text-[10px] tracking-[0.16em] text-slate-400">{String(activeIndex + 1).padStart(2, '0')} / {String(eras.length).padStart(2, '0')}</span>
+              <span className="shrink-0 font-mono text-[9px] tracking-[0.16em] text-slate-400">{String(activeIndex + 1).padStart(2, '0')} / {String(eras.length).padStart(2, '0')}</span>
               <button
                 type="button"
                 onClick={() => setActiveIndex((index) => Math.min(eras.length - 1, index + 1))}
                 disabled={activeIndex === eras.length - 1}
-                className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-ui-blue transition-colors hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:text-slate-300"
+                className="inline-flex min-h-10 items-center gap-2 text-[9px] font-bold uppercase tracking-[0.14em] text-ui-blue transition-colors hover:text-amber-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-nobel-gold focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:text-slate-300 sm:text-[10px]"
               >
-                Next moment <span aria-hidden="true" className="text-base">→</span>
+                <span className="hidden sm:inline">Next chapter</span><span className="sm:hidden">Next</span><span aria-hidden="true" className="text-base">→</span>
               </button>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

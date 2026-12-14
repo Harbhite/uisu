@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { 
@@ -24,6 +24,7 @@ import {
   Heart, Target, Users, Cpu, Loader2, Image as ImageIcon, RotateCcw, Map
 } from 'lucide-react';
 import { SEO } from '@/components/SEO';
+import { StructureDiagram, TimelineDiagram } from '@/components/Diagrams';
 import { Button } from '@/components/ui/button';
 import { BarChart, Bar, XAxis, CartesianGrid, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, AreaChart, Area, Tooltip } from 'recharts';
 
@@ -51,7 +52,7 @@ const CodeBlock = ({ code }: { code: string }) => {
   );
 };
 
-const SectionHeader = ({ id, icon: Icon, title, subtitle }: { id: string; icon: any; title: string; subtitle: string }) => (
+const SectionHeader = ({ id, icon: Icon, title, subtitle }: { id: string; icon: React.ElementType; title: string; subtitle: string }) => (
   <div id={id} className="pt-32 mb-12 border-b border-slate-200 pb-6 scroll-mt-32 break-inside-avoid-page">
     <div className="flex items-center gap-4 text-primary mb-2">
       <Icon size={24} />
@@ -125,7 +126,7 @@ const Linkedin = ({ size, className }: { size?: number, className?: string }) =>
 const StyleGuidePage: React.FC = () => {
   const [activeSection, setActiveSection] = useState('cat-1');
 
-  const categories = [
+  const categories = useMemo(() => [
     { id: 'cat-1', label: '01. Colours', icon: Palette },
     { id: 'cat-2', label: '02. Typography', icon: Type },
     { id: 'cat-3', label: '03. Iconography', icon: Terminal },
@@ -150,7 +151,8 @@ const StyleGuidePage: React.FC = () => {
     { id: 'cat-22', label: '22. Dividers', icon: Ruler },
     { id: 'cat-23', label: '23. Social', icon: Share2 },
     { id: 'cat-24', label: '24. Tributes', icon: Flag },
-  ];
+    { id: 'cat-25', label: '25. Homepage patterns', icon: Home },
+  ], []);
 
   const handlePrint = () => {
     window.print();
@@ -158,30 +160,39 @@ const StyleGuidePage: React.FC = () => {
 
   const handleExportHTML = () => {
     const styleContent = [
-      '/* UISU Archive Design System - Exported Stylesheet */',
+      '/* UISU SPACE Design System v2.5.0 - Exported Stylesheet */',
       ':root {',
       '  --ui-blue: #003366;',
       '  --nobel-gold: #C5A059;',
+      '  --ui-deep: #002244;',
       '  --ui-dark: #001F3D;',
-      '  --nobel-cream: #FAF9F7;',
+      '  --nobel-cream: #F9F8F4;',
+      '  --archive-paper: #F7F4EC;',
       '  --slate-50: #f8fafc;',
       '  --slate-200: #e2e8f0;',
       '  --slate-300: #cbd5e1;',
       '  --slate-500: #64748b;',
       '  --slate-800: #1e293b;',
-      '  --font-serif: "Playfair Display", Georgia, serif;',
-      '  --font-sans: system-ui, -apple-system, sans-serif;',
+      '  --font-editorial: "Playfair Display", Georgia, serif;',
+      '  --font-sans: "Inter", system-ui, -apple-system, sans-serif;',
+      '  --radius-control: 0.75rem;',
+      '  --radius-panel: 1rem;',
+      '  --radius-display: 1.5rem;',
       '}',
       '* { box-sizing: border-box; margin: 0; padding: 0; }',
-      'body { font-family: var(--font-sans); background: var(--slate-50); color: var(--slate-800); }',
-      '.btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; cursor: pointer; border: none; }',
+      'body { font-family: var(--font-sans); background: var(--nobel-cream); color: var(--slate-800); }',
+      'h1, h2, h3, h4 { font-family: var(--font-editorial); font-weight: 400; letter-spacing: -0.02em; }',
+      '.eyebrow { color: #8A4B20; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; }',
+      '.btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; border-radius: 999px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; cursor: pointer; border: none; transition: background-color 180ms, color 180ms, transform 180ms; }',
       '.btn-primary { background: var(--ui-blue); color: white; }',
       '.btn-gold { background: var(--nobel-gold); color: var(--ui-blue); }',
-      '.btn-outline { background: transparent; border: 2px solid var(--slate-300); color: var(--slate-500); }',
-      '.card { background: white; border: 1px solid var(--slate-200); padding: 1.5rem; }',
-      '.font-serif { font-family: var(--font-serif); }',
+      '.btn-outline { background: transparent; border: 1px solid var(--ui-blue); color: var(--ui-blue); }',
+      '.card { background: white; border: 1px solid var(--slate-200); border-radius: var(--radius-panel); padding: 1.5rem; }',
+      '.feature-card { position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: var(--radius-panel); background: var(--ui-dark); color: white; padding: 1.75rem; }',
+      '.chapter-panel { overflow: hidden; border: 1px solid #e2d9c9; border-radius: var(--radius-display); background: #fffdfa; }',
+      '.font-serif, .font-editorial { font-family: var(--font-editorial); }',
       '.text-primary { color: var(--ui-blue); }',
-      '.badge { display: inline-flex; padding: 0.25rem 0.75rem; font-size: 0.625rem; font-weight: 700; text-transform: uppercase; }',
+      '.badge { display: inline-flex; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.625rem; font-weight: 700; text-transform: uppercase; }',
       '.badge-gold { background: var(--nobel-gold); color: var(--ui-blue); }',
       '.input { width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--slate-300); background: white; }',
       '.divider-gold { width: 6rem; height: 0.25rem; background: var(--nobel-gold); }',
@@ -193,15 +204,15 @@ const StyleGuidePage: React.FC = () => {
       '<head>',
       '  <meta charset="UTF-8">',
       '  <meta name="viewport" content="width=device-width, initial-scale=1.0">',
-      '  <title>UISU Archive - Design System Export</title>',
+      '  <title>UISU SPACE - Design System v2.5.0</title>',
       '  <style>' + styleContent + '</style>',
-      '  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">',
+      '  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">',
       '</head>',
       '<body>',
       '  <div style="max-width: 1200px; margin: 0 auto; padding: 2rem;">',
       '    <header style="text-align: center; margin-bottom: 4rem; padding: 3rem; background: var(--ui-blue); color: white;">',
       '      <h1 class="font-serif" style="font-size: 2.5rem; margin-bottom: 0.5rem;">UISU SPACE</h1>',
-      '      <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0.7;">Design System v2.4.0</p>',
+      '      <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0.7;">Design System v2.5.0</p>',
       '    </header>',
       '    <section style="margin-bottom: 3rem;">',
       '      <h2 class="font-serif text-primary" style="font-size: 1.5rem; margin-bottom: 1rem;">Colors</h2>',
@@ -228,8 +239,13 @@ const StyleGuidePage: React.FC = () => {
       '      <h2 class="font-serif text-primary" style="font-size: 1.5rem; margin-bottom: 1rem;">Dividers</h2>',
       '      <div class="divider-gold"></div>',
       '    </section>',
+      '    <section style="margin-bottom: 3rem;">',
+      '      <h2 class="font-serif text-primary" style="font-size: 1.5rem; margin-bottom: 1rem;">Homepage patterns</h2>',
+      '      <div class="feature-card"><p class="eyebrow">Alumni legacy / 01</p><h3 style="font-size: 2rem; margin: 1rem 0;">A story worth carrying forward.</h3><p style="color: rgba(255,255,255,.72);">Pair one high-contrast feature with quieter paper-toned supporting cards.</p></div>',
+      '      <p style="margin-top: 1rem; color: var(--slate-500);">Use a chapter rail, restrained gold progress, editorial serif titles, and keyboard-accessible previous/next controls for historical content.</p>',
+      '    </section>',
       '    <footer style="text-align: center; padding: 2rem; border-top: 1px solid var(--slate-200);">',
-      '      <p style="font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.3em; color: var(--slate-500);">UISU Archive Design System v2.4.0</p>',
+      '      <p style="font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.3em; color: var(--slate-500);">UISU SPACE Design System v2.5.0</p>',
       '    </footer>',
       '  </div>',
       '</body>',
@@ -250,17 +266,18 @@ const StyleGuidePage: React.FC = () => {
   useEffect(() => {
     const handleScroll = () => {
       const sections = categories.map(c => document.getElementById(c.id));
-      const scrollPosition = window.scrollY + 200;
-
+      let currentSection = sections[0]?.id;
       for (const section of sections) {
-        if (section && section.offsetTop <= scrollPosition && (section.offsetTop + section.offsetHeight) > scrollPosition) {
-          setActiveSection(section.id);
-        }
+        if (!section) continue;
+        if (section.getBoundingClientRect().top <= 240) currentSection = section.id;
+        else break;
       }
+      if (currentSection) setActiveSection(currentSection);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [categories]);
 
   // Interactive chart data with state
   const [barData, setBarData] = useState([
@@ -287,7 +304,7 @@ const StyleGuidePage: React.FC = () => {
   const pieColors = ['#003366', '#C5A059', '#1E293B', '#64748b'];
 
   return (
-    <div className="min-h-screen bg-slate-50 selection:bg-accent selection:text-white print:bg-white">
+    <div className="min-h-screen bg-[#fbfaf6] selection:bg-accent selection:text-white print:bg-white">
       <SEO
         title="Visual Registry & Aluta Protocol"
         description="The comprehensive design manual and component registry for the UISU SPACE platform."
@@ -295,14 +312,14 @@ const StyleGuidePage: React.FC = () => {
       />
 
       {/* Table of Contents Sidebar */}
-      <aside className="fixed left-0 top-0 h-full w-64 bg-white border-r border-slate-200 z-40 overflow-y-auto hidden xl:block no-print">
-        <div className="p-8 border-b border-slate-100">
+      <aside className="fixed left-0 top-0 h-full w-64 bg-[#fffdfa] border-r border-[#e2d9c9] z-40 overflow-y-auto hidden xl:block no-print">
+        <div className="p-8 border-b border-[#eee8dc]">
           <Link to="/" className="flex items-center gap-2 group mb-6">
             <ArrowLeft size={14} className="text-slate-400 group-hover:text-accent transition-colors"/>
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 group-hover:text-primary">Back to App</span>
           </Link>
           <h1 className="font-serif text-2xl text-primary mb-2">Visual <br/><span className="italic text-slate-300">Registry</span></h1>
-          <p className="text-[10px] text-slate-400 uppercase tracking-widest">Version 2.4.0</p>
+          <p className="text-[10px] text-slate-400 uppercase tracking-widest">Version 2.5.0</p>
         </div>
         
         <div className="p-4">
@@ -312,7 +329,7 @@ const StyleGuidePage: React.FC = () => {
               <a 
                 key={cat.id} 
                 href={`#${cat.id}`} 
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-medium transition-all rounded-sm ${activeSection === cat.id ? 'bg-primary text-white shadow-md' : 'text-slate-500 hover:bg-slate-50 hover:text-primary'}`}
+                className={`flex items-center gap-3 rounded-md px-4 py-2 text-[11px] font-medium transition-all ${activeSection === cat.id ? 'bg-ui-blue text-white shadow-md' : 'text-slate-500 hover:bg-nobel-cream hover:text-ui-blue'}`}
               >
                 <cat.icon size={12} />
                 {cat.label}
@@ -332,7 +349,7 @@ const StyleGuidePage: React.FC = () => {
       </aside>
 
       {/* Mobile Header */}
-      <div className="xl:hidden sticky top-0 bg-white/90 backdrop-blur-md z-40 border-b border-slate-200 p-4 flex justify-between items-center no-print">
+      <div className="xl:hidden sticky top-0 bg-[#fffdfa]/95 backdrop-blur-md z-40 border-b border-[#e2d9c9] p-4 flex justify-between items-center no-print">
         <div className="font-serif text-xl text-primary">Visual Registry</div>
         <div className="flex gap-2">
           <Button onClick={handleExportHTML} size="sm" variant="ghost"><Download size={16}/></Button>
@@ -352,7 +369,7 @@ const StyleGuidePage: React.FC = () => {
             </div>
             <h1 className="text-7xl md:text-9xl font-serif text-primary leading-none mb-8">Visual <br/> <span className="italic text-slate-300">Registry</span></h1>
             <p className="text-2xl text-slate-600 font-light max-w-3xl leading-relaxed">
-              A definitive design manual for the intellectual vanguard. 24 categories of archival components engineered for legislative clarity and performance.
+              A living design system for UISU SPACE. 25 categories pair the archive’s heritage palette with the expressive, responsive patterns used across the homepage.
             </p>
           </header>
 
@@ -587,7 +604,7 @@ const data = [
                       contentStyle={{ background: '#003366', border: 'none', color: '#C5A059', fontSize: 12 }}
                       labelStyle={{ color: '#fff', fontWeight: 'bold' }}
                     />
-                    <Bar dataKey="v" fill="#003366" cursor="pointer" onClick={(data: any) => alert(`Year: ${data.n}, Value: ${data.v}`)} />
+                    <Bar dataKey="v" fill="#003366" cursor="pointer" onClick={(data) => alert(`Year: ${data.n}, Value: ${data.v}`)} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -1077,10 +1094,46 @@ const data = [
           </RegistryItem>
 
           {/* Global Registry Footer */}
+          {/* 25. HOMEPAGE PATTERNS */}
+          <SectionHeader id="cat-25" icon={Home} title="25. Homepage composition library" subtitle="The live editorial patterns behind the feature rail, legacy cards, governance cards, and historical chapter index." />
+          <div className="mb-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <RegistryItem title="Parallax feature card" description="Deep ink surfaces, high-contrast imagery, small metadata, and an editorial title." code={`<article className="group relative flex min-h-[20rem] flex-col justify-between overflow-hidden rounded-xl border border-white/15 bg-ui-dark p-7 text-white transition-transform hover:-translate-y-1">
+  <div className="flex justify-between border-b border-white/25 pb-4">
+    <span className="font-mono text-xs tracking-[0.2em]">01 / 08</span>
+    <Icon className="text-nobel-gold" />
+  </div>
+  <div><p className="eyebrow text-nobel-gold">People · 02</p><h3 className="font-editorial text-4xl">Our Leaders</h3><a className="underline decoration-nobel-gold">Explore →</a></div>
+</article>`}>
+              <div className="group relative flex min-h-[19rem] w-full max-w-sm flex-col justify-between overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-[#1e293b] to-[#001f3d] p-7 text-white transition-transform hover:-translate-y-1">
+                <div className="flex justify-between border-b border-white/25 pb-4"><span className="font-mono text-xs tracking-[0.2em] text-white/70">01 / 08</span><Users className="text-nobel-gold" size={20} /></div>
+                <div><p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-nobel-gold">People · 02</p><h3 className="font-editorial text-4xl text-white">Our Leaders</h3><p className="mt-3 max-w-[26ch] text-sm text-white/70">Meet the students carrying union work forward.</p><span className="mt-5 inline-flex border-b border-nobel-gold pb-2 text-[10px] font-bold uppercase tracking-[0.2em]">Explore <ChevronRight size={14} /></span></div>
+              </div>
+            </RegistryItem>
+            <RegistryItem title="Legacy feature and supporting cards" description="One deep-blue anchor card paired with quieter warm-paper stories." code={`<div className="grid gap-4 lg:grid-cols-12">
+  <article className="lg:col-span-7 bg-ui-blue text-white p-8">Featured quote / legacy</article>
+  <article className="lg:col-span-5 bg-[#f7f3eb] text-ui-blue p-8">Supporting chapter</article>
+</div>`}>
+              <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-[1.2fr_.8fr]">
+                <div className="relative flex min-h-56 flex-col justify-between overflow-hidden rounded-xl bg-ui-blue p-6 text-white"><span aria-hidden="true" className="absolute -right-2 -top-6 font-editorial text-8xl text-white/[0.06]">01</span><p className="text-[9px] font-bold uppercase tracking-[0.2em] text-nobel-gold">The voice</p><p className="relative font-editorial text-2xl italic leading-tight">“The man dies in all who keep silent in the face of tyranny.”</p><p className="border-t border-white/20 pt-3 text-[10px] font-bold uppercase tracking-[0.12em]">Wole Soyinka</p></div>
+                <div className="flex min-h-56 flex-col justify-between rounded-xl border border-[#ded4c2] bg-[#f7f3eb] p-6 text-ui-blue"><p className="text-[9px] font-bold uppercase tracking-[0.2em] text-amber-800">The movement</p><h3 className="font-editorial text-2xl">Ali Must Go</h3><p className="text-sm leading-relaxed text-slate-600">Student action becomes part of a wider national story.</p><span className="h-px w-10 bg-nobel-gold" /></div>
+              </div>
+            </RegistryItem>
+          </div>
+          <div className="mb-8">
+            <RegistryItem title="Governance arms" description="Three restrained cards with ordinal metadata, a clear role hierarchy, and progressive detail disclosure." code={`<StructureDiagram />`}>
+              <div className="w-full"><StructureDiagram /></div>
+            </RegistryItem>
+          </div>
+          <div className="mb-24">
+            <RegistryItem title="Historical Path — archive chapter rail" description="The active milestone expands into an editorial story panel; the chapter index stays visible and keyboard-operable." code={`<TimelineDiagram />`}>
+              <div className="w-full"><TimelineDiagram /></div>
+            </RegistryItem>
+          </div>
+
           <div className="mt-60 text-center pb-40 relative break-inside-avoid">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-px bg-slate-200"></div>
             <Star size={40} className="mx-auto text-accent/10 mb-8 mt-20" />
-            <p className="text-[10px] font-bold uppercase tracking-[1.5em] text-slate-300">Intellectualism & Welfare Protocol • v2.4.0</p>
+            <p className="text-[10px] font-bold uppercase tracking-[1.5em] text-slate-300">Intellectualism & Welfare Protocol • v2.5.0</p>
             <div className="mt-8 flex justify-center gap-8 text-[8px] font-mono text-slate-400 uppercase tracking-widest">
               <span>EST: 1948</span>
               <span>LOC: IBADAN, NG</span>
