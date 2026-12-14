@@ -3790,6 +3790,19 @@ export type Database = {
     }
     Functions: {
       bump_shared_session_view: { Args: { _token: string }; Returns: undefined }
+      get_admin_quizlet_attempt_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          attempts_30d: number
+          attempts_7d: number
+          average_accuracy: number
+          is_published: boolean
+          latest_attempt_at: string
+          quizlet_id: string
+          title: string
+          total_attempts: number
+        }[]
+      }
       get_event_going_count: { Args: { p_event_id: string }; Returns: number }
       get_public_confession_reaction_counts: {
         Args: { p_confession_ids: string[] }

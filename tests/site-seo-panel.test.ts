@@ -5,6 +5,7 @@ import {
   buildSocialMetaTags,
   getSeoRouteIssues,
   SEO_ROUTE_PATHS,
+  updatePageMetadataOverride,
 } from "../src/lib/siteSeoPanel";
 
 test("route previews normalize shared URLs and use page-specific metadata", () => {
@@ -39,4 +40,23 @@ test("generated tags include canonical, search, and social metadata with escaped
   expect(tags).toContain('<link rel="canonical" href="https://uisu.space/communities">');
   expect(tags).toContain('<meta property="og:image" content="https://uisu.space/og/pages-screenshot/communities.png">');
   expect(tags).toContain('<meta name="twitter:card" content="summary_large_image">');
+});
+
+test("page metadata edits normalize paths, trim values, preserve other pages, and reset cleanly", () => {
+  const existing = {
+    "/communities": { title: "Communities", image: "/og/communities.png" },
+  };
+  const edited = updatePageMetadataOverride(existing, "/resources/quizlets/?from=admin", {
+    title: "  UI Quiz Bank  ",
+    description: " Practice GST111 and other UI courses. ",
+    image: " https://uisu.space/og/quizlets.png ",
+  });
+
+  expect(edited["/resources/quizlets"]).toEqual({
+    title: "UI Quiz Bank",
+    description: "Practice GST111 and other UI courses.",
+    image: "https://uisu.space/og/quizlets.png",
+  });
+  expect(edited["/communities"]).toEqual(existing["/communities"]);
+  expect(updatePageMetadataOverride(edited, "/resources/quizlets", {})).not.toHaveProperty("/resources/quizlets");
 });

@@ -4,6 +4,7 @@ import {
   composePageTitle,
   normalizePagePath,
   type PageMetadataOverrides,
+  type PageMetadataOverride,
   resolvePageMetadata,
   routeMetadata,
 } from "../../supabase/functions/_shared/siteSeo";
@@ -45,6 +46,26 @@ export interface SeoRouteIssue {
 export const SEO_TITLE_LENGTH = { min: 30, max: 60 } as const;
 export const SEO_DESCRIPTION_LENGTH = { min: 120, max: 160 } as const;
 export const SEO_ROUTE_PATHS = Object.keys(routeMetadata).sort((a, b) => a.localeCompare(b));
+
+export function updatePageMetadataOverride(
+  current: PageMetadataOverrides,
+  path: string,
+  next: PageMetadataOverride,
+): PageMetadataOverrides {
+  const normalizedPath = normalizePagePath(path);
+  const overrides = { ...current };
+  const cleaned = Object.fromEntries(
+    Object.entries(next).flatMap(([key, value]) => {
+      if (typeof value !== "string" || !value.trim()) return [];
+      return [[key, value.trim()]];
+    }),
+  ) as PageMetadataOverride;
+
+  if (Object.keys(cleaned).length === 0) delete overrides[normalizedPath];
+  else overrides[normalizedPath] = cleaned;
+
+  return overrides;
+}
 
 export function buildSeoPagePreview(
   path: string,
