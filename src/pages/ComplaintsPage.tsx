@@ -92,7 +92,7 @@ const ComplaintsPage = () => {
   }, []);
 
   const fetchComplaints = async () => {
-    const { data, error } = await supabase.from('complaints').select('*').order('created_at', { ascending: false });
+    const { data, error } = await (supabase as any).rpc('list_complaints');
     if (!error && data) setComplaints(data);
     setLoading(false);
   };
