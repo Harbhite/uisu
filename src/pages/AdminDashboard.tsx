@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { OfficerRoles } from "@/components/admin/OfficerRoles";
 import { useState, useEffect, useCallback } from "react";
 import { TableSkeleton } from '@/components/skeletons/GenericSkeletons';
 import { useNavigate } from "react-router-dom";
@@ -1884,6 +1885,7 @@ const AdminDashboard = () => {
 
             {activeTab === "analytics" && <AdminAnalytics />}
             {activeTab === "feedback" && <AdminFeedback />}
+            {activeTab === "admins" && isAdmin && <OfficerRoles />}
             {activeTab === "site-seo" && isAdmin && <SiteSeoSettingsPanel />}
 
             {activeTab === "complaints" && (
@@ -1922,7 +1924,11 @@ const AdminDashboard = () => {
                           value={c.status}
                           onChange={async (e) => {
                             const newStatus = e.target.value;
-                            await supabase.from("complaints").update({ status: newStatus }).eq("id", c.id);
+                            const { error } = await supabase.from("complaints").update({ status: newStatus }).eq("id", c.id);
+                            if (error) {
+                              toast({ title: "Update failed", description: error.message, variant: "destructive" });
+                              return;
+                            }
                             await logAuditAction('update', 'complaints', c.id, { status: c.status }, { status: newStatus });
                             fetchData();
                             toast({ title: `Complaint ${newStatus === 'resolved' ? 'resolved' : 'updated'}` });
